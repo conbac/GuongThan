@@ -7,6 +7,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Gương Thần</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gương Thần – Gương biết xem tướng">
+<meta property="og:description" content="Soi gương, hỏi điều ngươi muốn biết, nhận lời luận nhân tướng theo hướng tích cực. Miễn phí, chỉ để giải trí.">
+<meta property="og:image" content="https://conbac.github.io/GuongThan/cover.png">
+<meta property="og:url" content="https://conbac.github.io/GuongThan/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Gương Thần: ứng dụng giải trí xem tướng theo hướng tích cực, miễn phí.">
+
 <style>
 :root{--gold:#f0cf7a;--gold2:#b8862b;--ink:#f6efe0;--muted:#b9acd6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -494,6 +502,111 @@ const LESSONS = [
   'Bài học nhỏ: điều ngươi lặp lại mỗi ngày mới là điều làm nên con người ngươi.',
   'Bài học nhỏ: đừng đợi sẵn sàng hoàn hảo, hãy sẵn sàng bắt đầu rồi sửa dần.'
 ];
+/* ===== Kho luận giải mở rộng ===== */
+const ALT = {
+  slant: { up: ['Đuôi mắt hướng lên (ngư vĩ): ánh nhìn có thần, ngươi dễ gây thiện cảm và để lại ấn tượng đẹp.', 'Đuôi mắt vút nhẹ (Phu thê cung): người xưa bảo là nét của người đa cảm mà có duyên, tình cảm hay gặp thuận.'],
+    flat: ['Đuôi mắt thẳng (Phu thê cung): chuyện tình cảm đi đều, ít sóng gió, càng gần càng thấy ngươi đáng tin.', 'Ngư vĩ cân bằng: ngươi yêu chậm mà chắc, đã tin ai thì tin bằng cả lòng.'],
+    down: ['Đuôi mắt xuôi nhẹ (Phu thê cung): nét ôn hòa, ngươi biết nhường nhịn nên giữ được người bên cạnh.', 'Ngư vĩ mềm: tình cảm sâu lắng, hợp mối duyên bình yên, lâu dài.'] },
+  open: { big: ['Mắt rộng, tinh anh (Giám sát quan): trực giác tốt, ngươi nhìn người khá chuẩn và dễ cảm thông.', 'Đôi mắt sáng, mở: lòng ngay thẳng, giàu rung động, dễ làm người khác mở lòng.'],
+    narrow: ['Mắt dài, ánh nhìn trầm (Giám sát quan): kín đáo mà sâu sắc, người ít nói nhưng nói thì có trọng lượng.', 'Mắt thon dài: biết quan sát trước khi hành động, thường nhìn ra điều người khác bỏ sót.'],
+    mid: ['Mắt cân đối (Giám sát quan): vừa tinh vừa hiền, nên dễ làm bạn với nhiều kiểu người.', 'Giám sát quan cân bằng: ngươi có đủ mơ mộng để sáng tạo và đủ tỉnh để làm cho xong.'] },
+  spacing: { wide: ['Hai mắt cách xa thoáng đạt: tính phóng khoáng, hay tha thứ, ít để bụng chuyện nhỏ.', 'Ngũ nhãn rộng: ngươi nhìn việc ở tầm cao, hợp việc cần bao quát toàn cục.'],
+    close: ['Hai mắt gần nhau: ngươi tập trung và kiên định, ít bị phân tán.', 'Ngũ nhãn gọn: làm việc có chiều sâu, chăm một việc là thành việc ấy.'],
+    mid: ['Hai mắt cách nhau vừa phải: tâm tính hài hòa, ngươi hợp cả làm việc nhóm lẫn một mình.', 'Ngũ nhãn đúng chuẩn: người xưa cho là dấu hiệu tâm an, nhìn đời cân bằng.'] },
+  browGap: { high: ['Mày – mắt cách thoáng: người rộng rãi, tâm tính thong thả, hợp việc cần kiên nhẫn.', 'Điền trạch cung rộng: nền nếp gia đình tốt, càng sống càng thêm vững.'],
+    close: ['Mày – mắt gần: nhanh nhạy, làm gì cũng có tính toán, biết chắt chiu.', 'Điền trạch cung gọn: người biết dành dụm, đã quyết là làm cho tới.'],
+    mid: ['Điền trạch cung vừa phải: biết giữ nhà cửa, chuyện ở và sống ổn định theo thời gian.', 'Mày mắt cách vừa đẹp: cân bằng giữa lo xa và hưởng hiện tại.'] },
+  browShape: { arch: ['Mày cong mềm: người nhẹ nhàng, khéo ứng xử, dễ có người đỡ đầu.', 'Dáng mày vòng cung: tình cảm hài hòa, nhiều bạn tốt xung quanh.'],
+    rise: ['Mày xếch lên: ý chí mạnh, dám nghĩ dám làm, hợp việc đi đầu.', 'Dáng mày dựng: người có chính kiến, gặp thử thách càng thể hiện bản lĩnh.'],
+    flat: ['Mày thẳng đều: tính ngay thẳng, nói được làm được, người ta dễ giao việc.', 'Mày ngang gọn: lý trí rõ ràng, làm việc có kế hoạch.'],
+    down: ['Mày thấp xuôi: tính hiền, biết lắng nghe, ngươi là chỗ dựa tinh thần của nhiều người.', 'Mày buông nhẹ: người chu đáo, kiên nhẫn, hợp việc cần bền lòng.'] },
+  browLen: { long: ['Mày dài: nhiều quý nhân, bạn bè tốt, càng cho đi càng nhận lại.', 'Huynh đệ cung rộng: tình bạn bền và có người sẵn lòng giúp lúc cần.'],
+    short: ['Mày ngắn gọn: ngươi tự lực, dựa vào mình trước, giỏi tự giải quyết việc.', 'Huynh đệ cung gọn: người độc lập, chọn bạn kỹ nhưng bạn nào cũng thật lòng.'],
+    mid: ['Mày dài vừa phải: các mối quan hệ cân bằng, ít xích mích, nhiều thuận hòa.', 'Huynh đệ cung cân đối: ngươi biết giữ khoảng cách đủ để quý nhau lâu.'] },
+  glabella: { wide: ['Ấn đường thoáng: tâm trí cởi mở, gặp việc không dễ bực, hợp tiếp nhận điều mới.', 'Mệnh cung rộng: người sáng suốt, hay gặp thời cơ, lòng nhẹ nên việc cũng nhẹ.'],
+    narrow: ['Ấn đường gọn: người cẩn thận, sắp xếp có trật tự, làm gì chắc nấy.', 'Mệnh cung gọn: tập trung, ít nói thừa, đáng tin trong việc quan trọng.'],
+    mid: ['Ấn đường vừa phải: người điềm tĩnh, gặp áp lực vẫn giữ được nhịp.', 'Mệnh cung cân đối: tâm ổn, biết lúc nào nên tiến lúc nào nên chờ.'] },
+  thirds: { U: ['Trán cao rộng: trí tuệ hiếu học, tuổi trẻ gặp nhiều cơ hội mở mang.', 'Thượng đình đầy: nền tảng tuổi trẻ tốt, đầu óc sáng và ham hiểu biết.'],
+    M: ['Trung đình nổi bật: quãng giữa đời sôi nổi, thành tựu đến từ công sức chính mình.', 'Vùng giữa mặt vượng: ý chí mạnh, tuổi trung niên là lúc ngươi tỏa sáng nhất.'],
+    L: ['Hạ đình dày dặn: về sau càng ổn, người xưa gọi là hậu vận tốt.', 'Vùng cằm vững: tuổi sau thêm điềm đạm, nhiều thành quả, con cháu và bạn bè quây quần.'],
+    B: ['Tam đình cân xứng: cuộc đời ít chênh lệch lớn, thăng trầm đều có chỗ dựa.', 'Trán, mũi, cằm hài hòa: ba giai đoạn đời đều có điểm sáng, đi đều bước.'] },
+  noseW: { wide: ['Cánh mũi dày: tính giữ của, biết chi tiêu có chừng, của cải tích dần thành vững.', 'Tài bạch cung đầy: người biết đồng tiền đến từ đâu, ít vung tay quá trán.'],
+    slim: ['Cánh mũi gọn: người tính toán tinh tế, biết đầu tư đúng chỗ.', 'Tài bạch cung thanh: tài đến từ trí óc và sự khéo léo hơn là sức một mình.'],
+    mid: ['Cánh mũi vừa: tài lộc đều đặn, kiên trì thì có tích lũy.', 'Tài bạch cung cân đối: thu và chi hài hòa, càng kỷ luật càng khá.'] },
+  noseL: { long: ['Sống mũi thẳng dài: chính trực, có lập trường, càng lớn càng tự chủ.', 'Thẩm biện quan dài: người có chủ kiến, làm việc có mục tiêu rõ ràng.'],
+    short: ['Sống mũi ngắn gọn: nhạy bén, ứng biến nhanh, ngươi hợp môi trường năng động.', 'Thẩm biện quan gọn: người thực tế, thích hành động hơn nói suông.'],
+    mid: ['Sống mũi cân đối: ngươi biết giữ quan điểm mà vẫn mềm mỏng khi cần.', 'Thẩm biện quan vừa phải: người thẳng thắn có chừng mực, dễ được tin cậy.'] },
+  mouthW: { wide: ['Miệng rộng: người cởi mở, thích giao tiếp, lời nói có sức truyền cảm hứng.', 'Xuất nạp quan rộng: ăn nói tự nhiên, dễ kết bạn, hợp việc cần giao tiếp.'],
+    small: ['Miệng nhỏ gọn: kín tiếng, cẩn trọng, lời hứa của ngươi có giá trị.', 'Xuất nạp quan gọn: người biết lắng nghe, nói ít nhưng đúng chỗ.'],
+    mid: ['Miệng hài hòa: nói vừa đủ nghe, nên lời ngươi dễ được tiếp nhận.', 'Xuất nạp quan cân bằng: biết khi nào nói, khi nào im, nên ít sinh hiểu lầm.'] },
+  lip: { full: ['Môi dày đặn: người thương yêu đằm thắm, sống tình nghĩa và biết quan tâm.', 'Đôi môi đầy: giàu cảm xúc, biết cho đi trong tình cảm.'],
+    thin: ['Môi mỏng: sáng suốt trong tình cảm, nói gọn mà trúng ý.', 'Đôi môi thanh: người rành mạch, biết đặt ranh giới lành mạnh khi yêu.'],
+    mid: ['Môi cân đối: tình cảm vừa đủ mặn nồng, vừa đủ tỉnh táo.', 'Đôi môi hài hòa: yêu chân thành mà không đánh mất mình.'] },
+  smile: { lift: ['Khóe môi hơi nhếch lên: vẻ lạc quan tự nhiên, ngươi mang không khí dễ chịu đến nơi nào cũng có người quý.', 'Miệng hay mỉm: người nhìn đời tươi sáng, gặp khó cũng biết cười trước.'],
+    flat: ['Khóe môi thẳng: người nghiêm túc, nói là làm; khi ngươi cười, ai cũng thấy ấm.', 'Miệng đều nét: điềm đạm, có chiều sâu, ít nói nhưng đáng tin.'] },
+  jaw: { square: ['Hàm vuông: người bền gan, hậu vận vững, chịu được áp lực.', 'Cằm chắc: ý chí mạnh, càng gặp thử thách càng trưởng thành.'],
+    taper: ['Cằm thon: tâm hồn tinh tế, mơ mộng, hợp việc cần cảm nhận và sáng tạo.', 'Địa các thon: người nhạy bén và giàu trí tưởng tượng, dễ nhận ra cái đẹp.'],
+    soft: ['Cằm tròn mềm: dễ gần, dễ hòa hợp, người ở cạnh thấy được thư giãn.', 'Địa các tròn đầy: tính bao dung, hậu vận được người quý mến, an yên.'] }
+};
+INTROS.push(
+  'Ánh trăng trong mặt gương đang tụ lại… ta bắt đầu thấy rồi.',
+  'Ngươi đứng yên nhé… gương đang đọc từng nét.',
+  'Gương cổ nghìn năm, nhìn ngươi một lượt là biết ngay.',
+  'Ừm… khí sắc của ngươi hôm nay khá thú vị.',
+  'Hãy thở chậm, để gương nhìn cho kỹ…',
+  'Làn sương trong gương đã tan. Ta nhìn thấy ngươi rõ rồi.',
+  'Ba đình, năm quan… để ta xem từng chỗ một.',
+  'Ngươi hỏi, gương nghe. Giờ gương soi.'
+);
+const OPEN_ALT = {
+  moc: ['Mặt thanh dài, hình Mộc: người vươn lên như cây, nhẫn nại, càng nhiều năm càng vững gốc.'],
+  kim: ['Mặt vuông vắn, hình Kim: nguyên tắc rõ ràng, làm việc quyết đoán, nói lời giữ lời.'],
+  tho: ['Mặt đầy đặn, hình Thổ: đằm thắm, trung hậu, là điểm tựa cho người xung quanh.'],
+  thuy: ['Mặt tròn trịa, hình Thủy: mềm mại, thông minh, uyển chuyển như nước nên vượt khó giỏi.'],
+  hoa: ['Hàm nở, trán gọn, hình Hỏa: bừng bừng nhiệt huyết, ngươi truyền lửa cho cả nhóm.'],
+  heart: ['Trán rộng cằm thon: thiên về tư duy và cảm nhận, ngươi hợp sáng tạo và việc đòi hỏi sự tinh tế.'],
+  mix: ['Mặt cân đối, pha nhiều hình: ngươi linh hoạt, thích nghi tốt với nhiều hoàn cảnh.']
+};
+Object.assign(CLOSE, {});
+CLOSE.tinh.push('Yêu người, trước hết hãy yêu cách mình đang sống; duyên sẽ tìm đến người rạng rỡ.', 'Hãy cho duyên một chỗ ngồi: sống vui, đi đây đi đó, gặp gỡ nhiều hơn.', 'Tình cảm tốt cần cả hai cùng chăm; ngươi chỉ cần chăm phần của mình thật tử tế.', 'Một cái nắm tay hay một lời cảm ơn đúng lúc quý hơn cả quà đắt tiền.');
+CLOSE.nghiep.push('Đường nghề dài; hãy học mỗi ngày một chút, thành quả sẽ đến sau.', 'Quý nhân đến với người làm việc tử tế và đúng hẹn.', 'Đừng sợ khởi đầu chậm, chỉ sợ dừng giữa chừng.', 'Hãy chọn việc ngươi giỏi nhất rồi làm cho thật sâu; danh tiếng sẽ theo sau.');
+CLOSE.tai.push('Tài lộc bền đến từ thói quen tốt: tiết kiệm, học hỏi và giữ chữ tín.', 'Chữ tín là vốn lớn nhất; giữ được nó, tiền sẽ tìm đến theo.', 'Biết đủ là giàu; biết học là giàu thêm.', 'Hãy làm chủ chi tiêu trước, rồi mới nghĩ tới chuyện kiếm nhiều hơn.');
+CLOSE.binh.push('Bình an không phải không có sóng, mà là biết bơi giữa sóng; ngươi đủ sức làm điều đó.', 'Mỗi ngày dành mười phút cho chính mình, tâm sẽ yên hơn nhiều.', 'Chuyện chưa tới thì chưa cần gánh; hãy lo phần việc hôm nay.', 'Hít một hơi sâu, nhớ rằng ngươi đã vượt qua nhiều điều khó hơn thế này.');
+CLOSE.nay.push('Hôm nay hãy làm một việc nhỏ mà ngươi vẫn trì hoãn; cả ngày sẽ nhẹ đi.', 'Ngày mới là trang giấy mới; ngươi có quyền viết lại từ đầu.', 'Gặp ai hôm nay, hãy mỉm cười trước; vận may thường đi theo nụ cười.', 'Hôm nay ngươi không cần hoàn hảo, chỉ cần tiến thêm một bước nhỏ.');
+CLOSE.chung.push('Gương thấy ngươi đang đứng ở ngã rẽ tốt; hãy tin vào lựa chọn tử tế.', 'Điều ngươi cần nhất lúc này là một bước nhỏ nhưng chắc.', 'Hãy tin vào những điều tốt mình đã làm; chúng sẽ trở lại với ngươi.', 'Ngươi mạnh mẽ hơn nỗi lo của mình.');
+LESSONS.push(
+  'Bài học nhỏ: học một điều mới mỗi tuần, một năm sau ngươi là người khác.',
+  'Bài học nhỏ: hãy giữ lời hứa nhỏ, vì niềm tin được xây từ những việc nhỏ.',
+  'Bài học nhỏ: người biết nói "không" đúng lúc mới có thể nói "có" thật lòng.',
+  'Bài học nhỏ: đi bộ ngoài trời mười lăm phút, đầu óc sẽ sáng ra rất nhiều.',
+  'Bài học nhỏ: ghi lại một điều khiến ngươi mỉm cười hôm nay, đọc lại khi buồn.',
+  'Bài học nhỏ: đừng tiết kiệm lời khen, nhất là với người thân.',
+  'Bài học nhỏ: làm xong việc khó nhất trước, phần còn lại sẽ nhẹ hơn.',
+  'Bài học nhỏ: ai cũng đang chiến đấu một trận mà ngươi không thấy; hãy dịu dàng.',
+  'Bài học nhỏ: sức khỏe và giấc ngủ là vốn gốc; đừng đổi chúng lấy vài giờ vội vàng.',
+  'Bài học nhỏ: trước khi mua thứ gì, hãy chờ một ngày; lòng ham muốn sẽ tự lắng.',
+  'Bài học nhỏ: nhớ ơn người đã giúp, dù chỉ một lần; đó là cách giữ phúc.',
+  'Bài học nhỏ: đừng vội phán xét, hãy hỏi thêm một câu "vì sao".',
+  'Bài học nhỏ: nói ra điều ngươi đang lo với người tin cậy; nỗi lo chia đôi thì nhẹ một nửa.',
+  'Bài học nhỏ: nhìn xa vừa đủ, đi chậm vừa đủ, nghỉ đúng lúc.',
+  'Bài học nhỏ: dọn gọn bàn làm việc mười phút, tâm trí cũng gọn theo.',
+  'Bài học nhỏ: một kế hoạch tệ nhưng bắt đầu còn hơn kế hoạch hoàn hảo nằm trên giấy.',
+  'Bài học nhỏ: ngày nào cũng cho đi một nụ cười, một lời hỏi thăm; sau này ngươi sẽ nhận lại nhiều hơn.',
+  'Bài học nhỏ: cảm ơn trước khi đi ngủ, vì chuyện đã qua, vì người đã có mặt.'
+);
+COMBOS.push(
+  { when: L => L.thirds === 'U' && L.open === 'big', focus: 'face', tags: ['nghiep', 'binh'], text: 'Trán cao, mắt sáng: đầu óc nhanh, ham học; càng đọc nhiều càng thấy rộng đường.' },
+  { when: L => L.mouthW === 'wide' && L.smile === 'lift', focus: 'mouth', tags: ['tinh', 'nghiep'], text: 'Miệng rộng, khóe cười nhẹ: lời ăn tiếng nói có duyên, hợp nghề cần giao tiếp và kết nối.' },
+  { when: L => L.browShape === 'rise' && L.jaw === 'square', focus: 'brow', tags: ['nghiep'], text: 'Mày dựng, hàm vuông: ý chí mạnh, dám cầm trịch; gặp việc khó càng bộc lộ bản lĩnh.' },
+  { when: L => L.glabella === 'wide' && L.spacing === 'wide', focus: 'glabella', tags: ['binh'], text: 'Ấn đường thoáng, mắt cách rộng: tâm rộng, ít vướng chuyện nhỏ, nên người ngươi nhẹ nhõm.' },
+  { when: L => L.slant === 'down' && L.lip === 'full', focus: 'eyeTail', tags: ['tinh'], text: 'Đuôi mắt hiền, môi đầy: thương người thật lòng; đối phương được yêu, được che chở.' },
+  { when: L => L.noseL === 'long' && L.noseW === 'mid', focus: 'noseL', tags: ['tai', 'nghiep'], text: 'Sống mũi thẳng, cánh mũi cân: người ngay thẳng, kiếm tiền bằng sức mình và giữ bền.' },
+  { when: L => L.jaw === 'soft' && L.smile === 'lift', focus: 'jaw', tags: ['tinh', 'binh'], text: 'Cằm tròn, môi cười: bao dung và ấm áp; nơi nào có ngươi, nơi đó dễ chịu.' },
+  { when: L => L.browLen === 'long' && L.mouthW === 'wide', focus: 'brow', tags: ['nghiep', 'tai'], text: 'Mày dài, miệng rộng: nhiều bạn nhiều duyên, đường làm ăn dễ có người dẫn dắt.' },
+  { when: L => L.open === 'narrow' && L.glabella === 'narrow', focus: 'eyes', tags: ['nghiep'], text: 'Mắt sâu, ấn đường gọn: người suy nghĩ kỹ và làm đến cùng, hợp việc đòi hỏi độ chính xác.' },
+  { when: L => L.thirds === 'M' && L.browGap === 'close', focus: 'thirds', tags: ['nghiep', 'tai'], text: 'Trung đình vượng, mày mắt gọn: bản lĩnh vững, tuổi trung niên là lúc nên mạnh dạn bứt phá.' }
+);
+
 function buildReading(L, topic, dateStr, f, salt) {
   const sig = Object.keys(L).sort().map(k => k + ':' + L[k]).join('|');
   const rnd = mulberry32(hash(sig + '#' + topic + (topic === 'nay' ? '#' + dateStr : '#' + (salt || ''))));
@@ -511,12 +624,12 @@ function buildReading(L, topic, dateStr, f, salt) {
     const rest = shuffle(TRAITS.filter(t => !chosen.includes(t)), rnd);
     chosen = chosen.concat(rest.slice(0, need - chosen.length));
   }
-  const picks = chosen.map(t => ({ text: t.lines[L[t.key]], focus: focusOf(t.key, L[t.key]) })).filter(x => x.text);
+  const picks = chosen.map(t => ({ text: pick([t.lines[L[t.key]]].concat((ALT[t.key] || {})[L[t.key]] || [])), focus: focusOf(t.key, L[t.key]) })).filter(x => x.text);
   if (combo) picks.unshift({ text: combo.text, focus: combo.focus });
   const lines = picks.map(x => x.text);
   const closing = pick(CLOSE[topic] || CLOSE.chung);
 
-  const paras = [{ text: pick(INTROS) + ' ' + (OPEN[L.shape] || OPEN.mix), focus: 'face' }];
+  const paras = [{ text: pick(INTROS) + ' ' + pick([OPEN[L.shape] || OPEN.mix].concat(OPEN_ALT[L.shape] || OPEN_ALT.mix)), focus: 'face' }];
   if (f && Number.isFinite(f.tU) && Number.isFinite(f.eyeSpacing)) {
     const pc = v => Math.round(v * 100);
     paras.push({
