@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0d0820">
+<meta name="theme-color" content="#070a1f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Gương Thần</title>
 <style>
 :root{--gold:#f0cf7a;--gold2:#b8862b;--ink:#f6efe0;--muted:#b9acd6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:radial-gradient(120% 90% at 50% 0%,#2b1659 0%,#0d0820 62%) fixed;color:var(--ink);
+html,body{margin:0;min-height:100%;background:radial-gradient(120% 90% at 50% 0%,#2a2a8f 0%,#1a1050 35%,#070a1f 70%) fixed;color:var(--ink);
   font-family:"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif}
 body{overscroll-behavior:none}
 button{font-family:inherit;cursor:pointer}
@@ -478,9 +478,25 @@ function shuffle(arr, rnd) {
 
 /* Cùng một bộ nhãn khuôn mặt + cùng chủ đề (+ cùng ngày với "hôm nay") => luôn ra cùng một lời.
    f (số đo thật, tuỳ chọn) chỉ dùng để in dòng "gương đo được", không ảnh hưởng việc chọn lời. */
-function buildReading(L, topic, dateStr, f) {
+const LESSONS = [
+  'Bài học nhỏ: người giàu lòng biết ơn thường thấy mình đủ đầy hơn. Tối nay hãy kể ra ba điều tốt của ngày hôm nay.',
+  'Bài học nhỏ: một lời xin lỗi đúng lúc nhẹ hơn nghìn lời giải thích. Đừng để đến mai.',
+  'Bài học nhỏ: đừng so mình với người khác, hãy so với chính ngươi của hôm qua.',
+  'Bài học nhỏ: việc lớn nào cũng bắt đầu từ mười phút đầu tiên. Hãy bắt đầu ngay hôm nay.',
+  'Bài học nhỏ: lắng nghe trọn vẹn là món quà hiếm nhất ngươi có thể tặng ai đó.',
+  'Bài học nhỏ: nghỉ ngơi không phải lười biếng, đó là cách ngươi giữ sức đi đường dài.',
+  'Bài học nhỏ: lời nói lúc nóng giận khó thu lại, hãy hít sâu ba nhịp rồi hãy đáp.',
+  'Bài học nhỏ: giúp người một việc nhỏ mà không cần ai biết, lòng sẽ nhẹ đi nhiều.',
+  'Bài học nhỏ: sai lầm là thầy giỏi nếu ngươi chịu ngồi lại học nó.',
+  'Bài học nhỏ: tiền kiếm được nhờ chăm chỉ, giữ được nhờ biết đủ và biết tính.',
+  'Bài học nhỏ: dành cho người thân một bữa cơm không điện thoại, đó là khoản đầu tư lãi nhất.',
+  'Bài học nhỏ: nói lời tử tế với chính mình, ngươi sẽ có sức tử tế với người khác.',
+  'Bài học nhỏ: điều ngươi lặp lại mỗi ngày mới là điều làm nên con người ngươi.',
+  'Bài học nhỏ: đừng đợi sẵn sàng hoàn hảo, hãy sẵn sàng bắt đầu rồi sửa dần.'
+];
+function buildReading(L, topic, dateStr, f, salt) {
   const sig = Object.keys(L).sort().map(k => k + ':' + L[k]).join('|');
-  const rnd = mulberry32(hash(sig + '#' + topic + (topic === 'nay' ? '#' + dateStr : '')));
+  const rnd = mulberry32(hash(sig + '#' + topic + (topic === 'nay' ? '#' + dateStr : '#' + (salt || ''))));
   const pick = a => a[Math.floor(rnd() * a.length)];
   const name = TOPIC_NAME[topic] || TOPIC_NAME.chung;
   const any = topic === 'chung' || topic === 'nay';
@@ -512,6 +528,7 @@ function buildReading(L, topic, dateStr, f) {
   paras.push({ text: topic === 'nay' ? 'Gương soi cho ngày hôm nay của ngươi:' : 'Về ' + name + ', gương thấy:', focus: 'face' });
   picks.forEach(x => paras.push({ text: '• ' + x.text, cls: 'trait', focus: x.focus }));
   paras.push({ text: '🪞 ' + closing, cls: 'close', focus: 'face' });
+  paras.push({ text: '✨ ' + pick(LESSONS), cls: 'close', focus: 'face' });
   paras.push({ text: topic === 'tai' ? NOTE_TAI : NOTE_ALL, cls: 'note' });
 
   const full = (lines[0] || '') + ' ' + closing;
@@ -598,14 +615,22 @@ async function typeParas(paras) {
 const say = text => typeParas([{ text }]);
 bubble.addEventListener('click', () => { skipTyping = true; });
 
+function nextSalt() {
+  try { const n = (+localStorage.getItem('gt_n') || 0) + 1; localStorage.setItem('gt_n', n); return n + '.' + Date.now() % 1000; }
+  catch (e) { return String(Date.now()); }
+}
 /* ---------- giọng nói của gương ---------- */
+function pickVoice() {
+  const vs = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang));
+  return vs.find(v => /male|nam|\bvid\b|\bvic\b|vi-vn-x-(vid|vic|vie)/i.test(v.name + ' ' + v.voiceURI) && !/female|nữ|vif/i.test(v.name + v.voiceURI)) || vs[0];
+}
 function speak(text) {
   if (!soundOn || !('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  const v = speechSynthesis.getVoices().find(v => /^vi/i.test(v.lang));
+  const v = pickVoice();
   if (v) u.voice = v;
-  u.lang = 'vi-VN'; u.rate = 0.92; u.pitch = 0.8;
+  u.lang = 'vi-VN'; u.rate = 0.8; u.pitch = 0.35; u.volume = 1;
   speechSynthesis.speak(u);
 }
 $('#sound').onclick = () => {
@@ -633,7 +658,7 @@ function loadScript(src) {
     document.head.appendChild(el);
   });
 }
-/* Dùng bản MediaPipe FaceMesh tự host cùng trang (cùng thư mục): không phụ thuộc CDN hay máy chủ ngoài. */
+/* Dùng bản MediaPipe FaceMesh tự host cùng trang (thư mục fm/): không phụ thuộc CDN hay máy chủ ngoài. */
 async function loadModel() {
   await loadScript('face_mesh.js');
   if (!window.FaceMesh) throw new Error('thiếu FaceMesh');
@@ -754,7 +779,7 @@ async function ask(raw) {
   mirrorEl.classList.remove('thinking', 'ripple');
 
   const med = median(buf);
-  const reading = buildReading(classify(med), det.topic, todayStr(), med);
+  const reading = buildReading(classify(med), det.topic, todayStr(), med, nextSalt());
   lastReading = reading;
   state = 'answered';
   speak(reading.paras.filter(p => p.cls !== 'note').map(p => p.text.replace(/^[•🪞]\s*/, '')).join(' '));
