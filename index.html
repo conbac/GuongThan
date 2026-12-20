@@ -16,6 +16,10 @@
 <meta name="description" content="Gương Thần: ứng dụng giải trí xem tướng theo hướng tích cực, miễn phí.">
 
 <style>
+#toast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:50;padding:12px 14px;border-radius:14px;background:rgba(20,14,50,.95);border:1px solid rgba(240,207,122,.5);color:#f6efe0;font-size:14px;line-height:1.45;opacity:0;pointer-events:none;transition:opacity .3s}
+#toast.show{opacity:1}
+#actions .ghost{font-size:13.5px;padding:10px 4px}
+.mirror.speaking .glass{box-shadow:0 0 38px 6px rgba(120,140,255,.65)}
 :root{--gold:#f0cf7a;--gold2:#b8862b;--ink:#f6efe0;--muted:#b9acd6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;background:radial-gradient(120% 90% at 50% 0%,#2a2a8f 0%,#1a1050 35%,#070a1f 70%) fixed;color:var(--ink);
@@ -114,7 +118,7 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:satura
   <div class="top">
     <span style="width:40px"></span>
     <b>🪞 Gương Thần</b>
-    <button class="icon" id="sound" title="Bật/tắt giọng gương">🔇</button>
+    <button class="icon" id="sound" title="Bật/tắt giọng gương">🔊</button>
   </div>
   <div class="mirror" id="mirror">
     <div class="glass">
@@ -126,6 +130,7 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:satura
   <div class="bubble" id="bubble"><div id="speech"></div></div>
   <button class="ghost" id="retry" style="max-width:460px;width:100%">Thử lại</button>
   <div id="actions">
+    <button class="ghost" id="replayBtn">🔊 Nghe lại</button>
     <button class="ghost" id="cardBtn">📜 Tạo thẻ chia sẻ</button>
     <button class="ghost" id="againBtn">🔁 Hỏi tiếp</button>
   </div>
@@ -841,7 +846,7 @@ const qIn = $('#q'), actions = $('#actions'), retryBtn = $('#retry'), dbg = $('#
 if (DEBUG) dbg.style.display = 'block';
 
 let faceMesh = null, busy = false, errCount = 0, stream = null, running = false, lastTs = 0;
-let buf = [], qbuf = [], lumaBuf = [], frameN = 0, goodFrames = 0, state = 'boot', soundOn = false;
+let buf = [], qbuf = [], lumaBuf = [], frameN = 0, goodFrames = 0, state = 'boot', soundOn = (() => { try { return localStorage.getItem('gt_sound') !== '0'; } catch (e) { return true; } })();
 let typingToken = 0, skipTyping = false, lastReading = null, snapshot = null, lastHint = '';
 
 function showScreen(id) {
@@ -887,24 +892,75 @@ function nextSalt() {
   catch (e) { return String(Date.now()); }
 }
 /* ---------- giọng nói của gương ---------- */
+const TTS = 'speechSynthesis' in window;
+let viVoices = [], speakToken = 0, lastSpeech = '', tipShown = false;
+function loadVoices() { if (TTS) viVoices = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang) || /vi[eệ]t/i.test(v.name)); }
+if (TTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; } }
 function pickVoice() {
-  const vs = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang));
-  return vs.find(v => /male|nam|\bvid\b|\bvic\b|vi-vn-x-(vid|vic|vie)/i.test(v.name + ' ' + v.voiceURI) && !/female|nữ|vif/i.test(v.name + v.voiceURI)) || vs[0];
+  const id = v => v.name + ' ' + v.voiceURI;
+  return viVoices.find(v => /male|nam\b|-vi[dce]-|\bvid\b|\bvic\b/i.test(id(v)) && !/female|nữ|-vif-/i.test(id(v))) || viVoices.find(v => !/-vif-/i.test(id(v))) || viVoices[0];
 }
-function speak(text) {
-  if (!soundOn || !('speechSynthesis' in window)) return;
+async function waitVoices(ms) {                 // Chrome Android nạp danh sách giọng chậm
+  const t0 = Date.now();
+  while (!viVoices.length && Date.now() - t0 < ms) { await sleep(150); loadVoices(); }
+}
+function chunkText(text) {                       // chia câu ngắn: tránh lỗi tự ngắt của Chrome khi đọc câu dài
+  const out = [];
+  for (const sent of text.replace(/\s+/g, ' ').trim().split(/(?<=[.!?…])\s+/)) {
+    let cur = '';
+    for (const part of sent.split(/(?<=[,;:—])\s+/)) {
+      if ((cur + ' ' + part).length > 140 && cur) { out.push(cur); cur = part; } else cur = cur ? cur + ' ' + part : part;
+    }
+    if (cur) out.push(cur);
+  }
+  return out;
+}
+function toast(msg, ms) {
+  let el = $('#toast');
+  if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); }
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), ms || 6000);
+}
+async function speak(text, force) {
+  if (!text) return;
+  lastSpeech = text;
+  if (!TTS) { if (force || soundOn) toast('Trình duyệt này không hỗ trợ giọng đọc. Hãy thử Chrome.'); return; }
+  if (!soundOn && !force) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
+  const tok = ++speakToken;
+  await sleep(80);
+  if (!viVoices.length) await waitVoices(1500);
+  if (tok !== speakToken) return;
   const v = pickVoice();
-  if (v) u.voice = v;
-  u.lang = 'vi-VN'; u.rate = 0.8; u.pitch = 0.35; u.volume = 1;
-  speechSynthesis.speak(u);
+  if (!v && !tipShown) {
+    tipShown = true;
+    toast('Máy chưa có giọng đọc tiếng Việt. Vào Cài đặt › Quản lý chung › Chuyển văn bản thành giọng nói › Dịch vụ của Google › Cài đặt dữ liệu giọng nói › Tiếng Việt (tên mục có thể khác tùy máy).', 14000);
+  }
+  const parts = chunkText(text);
+  parts.forEach((p, i) => {
+    const u = new SpeechSynthesisUtterance(p);
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'vi-VN';
+    u.rate = 0.8; u.pitch = 0.4; u.volume = 1;
+    if (i === 0) u.onstart = () => mirrorEl.classList.add('speaking');
+    if (i === parts.length - 1) { u.onend = u.onerror = () => { if (tok === speakToken) mirrorEl.classList.remove('speaking'); }; }
+    speechSynthesis.speak(u);
+  });
 }
+function stopSpeaking() { speakToken++; if (TTS) speechSynthesis.cancel(); mirrorEl.classList.remove('speaking'); }
+function primeSpeech() {                         // mở khoá âm thanh bằng một cú chạm của người dùng
+  if (!TTS) return;
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { }
+}
+function setSoundUI() { $('#sound').textContent = soundOn ? '🔊' : '🔇'; }
 $('#sound').onclick = () => {
   soundOn = !soundOn;
-  $('#sound').textContent = soundOn ? '🔊' : '🔇';
-  if (!soundOn && 'speechSynthesis' in window) speechSynthesis.cancel();
+  try { localStorage.setItem('gt_sound', soundOn ? '1' : '0'); } catch (e) { }
+  setSoundUI();
+  if (soundOn) speak('Ta là Gương Thần. Giọng của ta đã sẵn sàng.', true); else stopSpeaking();
 };
+$('#replayBtn').onclick = () => speak(lastReading && lastReading.speech || lastSpeech, true);
+setSoundUI();
+
 
 /* ---------- camera + model ---------- */
 async function openCamera() {
@@ -1095,7 +1151,7 @@ else $('#mic').onclick = () => {
     };
     rec.onend = () => $('#mic').classList.remove('on');
     rec.onerror = () => $('#mic').classList.remove('on');
-    rec.start(); $('#mic').classList.add('on');
+    stopSpeaking(); rec.start(); $('#mic').classList.add('on');
   } catch (e) { $('#mic').classList.remove('on'); }
 };
 
@@ -1294,7 +1350,7 @@ function drawSparkles(t) {
 }
 requestAnimationFrame(drawSparkles);
 
-$('#start').onclick = start;
+$('#start').onclick = () => { primeSpeech(); start(); };
 </script>
 </body>
 </html>
