@@ -893,6 +893,7 @@ function nextSalt() {
 }
 /* ---------- giọng nói của gương ---------- */
 const TTS = 'speechSynthesis' in window;
+const VER = 'v5.1';
 let viVoices = [], speakToken = 0, lastSpeech = '', tipShown = false;
 function loadVoices() { if (TTS) viVoices = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang) || /vi[eệ]t/i.test(v.name)); }
 if (TTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; } }
@@ -942,6 +943,7 @@ async function speak(text, force) {
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'vi-VN';
     u.rate = 0.8; u.pitch = 0.4; u.volume = 1;
     if (i === 0) u.onstart = () => mirrorEl.classList.add('speaking');
+    u.onerror = e => { if (e.error && e.error !== 'canceled' && e.error !== 'interrupted') toast('Giọng đọc báo lỗi: ' + e.error + ' (' + VER + ')', 9000); };
     if (i === parts.length - 1) { u.onend = u.onerror = () => { if (tok === speakToken) mirrorEl.classList.remove('speaking'); }; }
     speechSynthesis.speak(u);
   });
@@ -956,7 +958,13 @@ $('#sound').onclick = () => {
   soundOn = !soundOn;
   try { localStorage.setItem('gt_sound', soundOn ? '1' : '0'); } catch (e) { }
   setSoundUI();
-  if (soundOn) speak('Ta là Gương Thần. Giọng của ta đã sẵn sàng.', true); else stopSpeaking();
+  if (soundOn) {
+    speak('Ta là Gương Thần. Giọng của ta đã sẵn sàng.', true);
+    waitVoices(1500).then(() => {
+      const v = pickVoice(), all = TTS ? speechSynthesis.getVoices().length : 0;
+      toast(VER + ' · ' + (!TTS ? 'trình duyệt không có giọng đọc' : v ? 'giọng: ' + v.name + ' (' + v.lang + ')' : 'không thấy giọng tiếng Việt (máy có ' + all + ' giọng khác)'), 8000);
+    });
+  } else stopSpeaking();
 };
 $('#replayBtn').onclick = () => speak(lastReading && lastReading.speech || lastSpeech, true);
 setSoundUI();
