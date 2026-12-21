@@ -715,7 +715,9 @@ function splitLine(s) {
 function traitOf(key) { return TRAITS.find(t => t.key === key); }
 const LIGHTWORD = l => !Number.isFinite(l) ? '' : l < 55 ? 'khá tối' : l < 85 ? 'hơi yếu' : l > 225 ? 'chói' : 'ổn';
 
-function buildReading(L, topic, dateStr, f, salt, A) {
+function buildReading(L, topic, dateStr, f, salt, A, question) {
+  const feature = question ? detectFeatureQuestion(question) : null;
+  if (feature) return buildFeatureReading(L, feature, f, A);
   const sig = Object.keys(L).sort().map(k => k + ':' + L[k]).join('|');
   const rnd = mulberry32(hash(sig + '#' + topic + (topic === 'nay' ? '#' + dateStr : '#' + (salt || ''))));
   const pick = a => a[Math.floor(rnd() * a.length)];
@@ -821,6 +823,73 @@ const KW = {
 const CRISIS = ['tu tu', 'tu sat', 'muon chet', 'chet di', 'khong muon song', 'ket thuc cuoc doi', 'tu lam hai', 'het muon song'];
 const HEALTH = ['benh', 'suc khoe', 'ung thu', 'mang thai', 'co thai', 'bac si', 'chan doan', 'thuoc men'];
 
+
+/* ---------- luận đúng bộ phận được hỏi: Gương Thần 0.5.3 ---------- */
+const FEATURE_QUESTIONS = [
+  { id: 'eyeTail', words: ['duoi mat', 'duoi cua mat', 'ngu vi'], keys: ['slant'], title: 'đuôi mắt' },
+  { id: 'eyeSpacing', words: ['khoang cach hai mat', 'hai mat cach nhau'], keys: ['spacing'], title: 'khoảng cách hai mắt' },
+  { id: 'eyeOpen', words: ['do mo mat', 'mat to', 'mat nho'], keys: ['open'], title: 'độ mở mắt' },
+  { id: 'eye', words: ['doi mat', 'cap mat', 'mat'], keys: ['open', 'slant', 'spacing'], title: 'đôi mắt' },
+  { id: 'brow', words: ['long may', 'chan may', 'doi may'], keys: ['browShape', 'browLen', 'browGap'], title: 'lông mày' },
+  { id: 'glabella', words: ['an duong', 'giua hai chan may'], keys: ['glabella'], title: 'ấn đường' },
+  { id: 'noseWing', words: ['canh mui', 'dau mui'], keys: ['noseW'], title: 'cánh mũi' },
+  { id: 'noseBridge', words: ['song mui', 'mui cao', 'mui thap'], keys: ['noseL'], title: 'sống mũi' },
+  { id: 'nose', words: ['mui'], keys: ['noseL', 'noseW'], title: 'chiếc mũi' },
+  { id: 'lips', words: ['doi moi', 'moi tren', 'moi duoi'], keys: ['lip'], title: 'đôi môi' },
+  { id: 'mouth', words: ['mieng'], keys: ['mouthW', 'lip', 'smile'], title: 'miệng và môi' },
+  { id: 'chinJaw', words: ['cam', 'ham', 'duong ham'], keys: ['jaw'], title: 'cằm và đường hàm' },
+  { id: 'forehead', words: ['tran', 'thuong dinh'], keys: ['thirds'], title: 'vùng trán và tam đình' },
+  { id: 'faceShape', words: ['dang mat', 'khuon mat', 'guong mat', 'mat cua ta'], keys: ['shape', 'jaw'], title: 'dáng khuôn mặt' }
+];
+
+function detectFeatureQuestion(q) {
+  const t = norm(q);
+  for (const item of FEATURE_QUESTIONS) {
+    if (item.words.some(w => has(t, w))) return item;
+  }
+  return null;
+}
+
+function buildFeatureReading(L, feature, f, A) {
+  const keys = feature.keys.filter(k => k === 'shape' || (A && A.conf[k] < QC.confMin ? false : true));
+  if (!keys.length) {
+    const msg = 'Gương chưa nhìn đủ rõ ' + feature.title + ' để nhận xét chính xác. Ngươi hãy nhìn thẳng, ngồi nơi đủ sáng và giữ yên vài giây rồi hỏi lại.';
+    return { paras: [{ text: msg, focus: 'face' }], topic: 'chung', name: feature.title, closing: msg, cardText: msg, speech: msg, lowQuality: true };
+  }
+
+  const observations = [], interpretations = [], labels = [];
+  for (const key of keys) {
+    if (key === 'shape') {
+      observations.push(OPEN[L.shape] || OPEN.mix);
+      labels.push(L.shape);
+      continue;
+    }
+    const trait = traitOf(key);
+    if (!trait || !trait.lines[L[key]]) continue;
+    const part = splitLine(trait.lines[L[key]]);
+    observations.push(part.obs + (part.name ? ' (' + part.name + ')' : ''));
+    if (part.mean) interpretations.push(part.mean);
+    labels.push(L[key]);
+  }
+
+  const neutral = new Set(['mid', 'flat', 'soft', 'B', 'mix']);
+  const balanced = labels.length > 0 && labels.every(x => neutral.has(x));
+  const verdict = balanced
+    ? 'Đánh giá hình thể: các nét được đo khá hài hòa, không có điểm nào nổi trội quá mức.'
+    : 'Đánh giá hình thể: có nét nổi bật riêng; mức độ cân đối giữa các chi tiết chưa đồng đều, nên không thể kết luận đơn giản là đẹp hay xấu chỉ từ một vài tỷ lệ.';
+  const seen = observations.length ? observations.join('; ') : 'Gương chưa đủ dữ liệu để mô tả đặc điểm này';
+  const folk = interpretations.length
+    ? 'Theo quan niệm nhân tướng học dân gian, nét này thường được gắn với ' + interpretations.slice(0, 2).join('; ') + '. Đây là cách diễn giải văn hóa, không phải căn cứ xác định tính cách hay vận mệnh.'
+    : '';
+  const text = 'Về ' + feature.title + ', gương nhận thấy: ' + seen + '. ' + verdict + (folk ? ' ' + folk : '');
+  const focus = keys[0] === 'shape' ? 'face' : focusOf(keys[0], L[keys[0]]);
+  return {
+    paras: [{ text, cls: 'trait', focus }],
+    topic: 'chung', name: feature.title, closing: verdict,
+    cardText: text.length > 330 ? verdict : text, speech: text, focused: true
+  };
+}
+
 function detectTopic(q) {
   const t = norm(q).replace(/yeu cau/g, '');
   if (CRISIS.some(w => has(t, w))) return { topic: 'chung', flag: 'crisis' };
@@ -893,7 +962,7 @@ function nextSalt() {
 }
 /* ---------- giọng nói của gương ---------- */
 const TTS = 'speechSynthesis' in window;
-const VER = 'v5.1';
+const VER = 'v0.5.3';
 let viVoices = [], speakToken = 0, lastSpeech = '', tipShown = false;
 function loadVoices() { if (TTS) viVoices = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang) || /vi[eệ]t/i.test(v.name)); }
 if (TTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; } }
@@ -1134,7 +1203,7 @@ async function ask(raw) {
   mirrorEl.classList.remove('thinking', 'ripple');
 
   const med = median(buf), A = assess(med, spread(buf), median(qbuf), lumaNow());
-  const reading = buildReading(A.L, det.topic, todayStr(), med, nextSalt(), A);
+  const reading = buildReading(A.L, det.topic, todayStr(), med, nextSalt(), A, q);
   lastReading = reading;
   state = 'answered';
   speak((reading.speech || '').replace(/[•🪞✨⭐]/g, ''));
