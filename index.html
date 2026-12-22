@@ -749,11 +749,51 @@ const PREDICT_NOTE = {
   chung: 'Tướng mặt chỉ nói khuynh hướng, không hẹn ngày giờ; hành động của ngươi mới là điều quyết định.'
 };
 
+/* Mặt trái của từng nét — nói nhẹ, như lời nhắc, không phải điềm xấu */
+const CAUTION = {
+  shape: { moc: 'dễ nghĩ nhiều, lo xa hơn mức cần', kim: 'dễ cứng nhắc khi người khác làm khác ý mình', tho: 'dễ ngại thay đổi, ở lâu trong vùng quen', thuy: 'dễ phân tán, đổi hướng giữa chừng', hoa: 'dễ nóng vội, dốc sức rồi kiệt', heart: 'dễ nhạy cảm, mang chuyện nhỏ vào lòng', mix: 'dễ cân nhắc quá lâu mà chậm quyết' },
+  slant: { up: 'dễ vội tin người chỉ vì ấn tượng đầu', flat: 'dễ giấu cảm xúc, người đối diện khó đoán', down: 'dễ mềm lòng, nhận phần thiệt về mình' },
+  open: { big: 'dễ để cảm xúc dẫn lối khi quyết định', narrow: 'dễ giữ kín suy nghĩ nên bị hiểu lầm là lạnh', mid: 'dễ dĩ hòa vi quý mà bỏ lỡ điều mình thật sự muốn' },
+  spacing: { wide: 'dễ ôm đồm, việc gì cũng muốn thử', close: 'dễ để ý chi tiết nhỏ rồi tự căng thẳng', mid: 'dễ an phận khi mọi thứ vẫn ổn' },
+  browGap: { high: 'dễ chờ thời mà trượt cơ hội ngắn', close: 'dễ quyết nhanh rồi tiếc', mid: 'dễ tiêu theo thói quen, thiếu mục tiêu tích lũy rõ' },
+  browShape: { arch: 'dễ phụ thuộc vào sự công nhận của người khác', rise: 'dễ nóng khi bị cản đường', flat: 'dễ trì hoãn khi chưa có ai thúc', down: 'dễ tự ti, đánh giá mình thấp hơn thực tế' },
+  browLen: { long: 'dễ nhận giúp quá nhiều, bạn đông mà tri kỷ ít', short: 'dễ tự gánh một mình, ít nhờ cậy', mid: 'dễ để quan hệ nguội vì bận' },
+  glabella: { wide: 'dễ chủ quan, xem nhẹ rủi ro nhỏ', narrow: 'dễ căng thẳng, nghĩ quá nhiều', mid: 'dễ phân vân khi các lựa chọn ngang nhau' },
+  thirds: { U: 'dễ dựa vào thành quả sớm mà chủ quan ở các chặng sau', M: 'dễ dồn hết sức cho giữa đời, chuẩn bị chưa kỹ cho hậu vận', L: 'chặng đầu có thể chậm, dễ nản khi chưa thấy kết quả', B: 'đều đặn quá nên dễ thiếu cú hích dám làm điều lớn' },
+  noseW: { wide: 'dễ rộng tay khi có tiền', slim: 'dễ tính toán quá kỹ mà bỏ lỡ cơ hội', mid: 'dễ chi tiêu theo cảm hứng nhỏ lẻ' },
+  noseL: { long: 'dễ cố chấp giữ chính kiến', short: 'dễ bắt đầu nhanh rồi bỏ dở', mid: 'dễ phân vân giữa tin mình và theo số đông' },
+  mouthW: { wide: 'dễ nói nhiều hơn nghĩ', small: 'dễ giữ ý kiến trong lòng', mid: 'dễ im lặng đúng lúc cần lên tiếng' },
+  lip: { full: 'dễ yêu hết mình rồi tổn thương', thin: 'dễ thấy khó nói lời yêu thương', mid: 'dễ giữ khoảng cách vì sợ vướng bận' },
+  smile: { lift: 'dễ cười cho qua những chuyện khó nói', flat: 'dễ bị hiểu là nghiêm nghị, khó gần' },
+  jaw: { square: 'dễ gồng gánh, ít chịu nhờ ai', taper: 'dễ mệt vì nghĩ nhiều mà thiếu nghỉ', soft: 'dễ nể nang, khó nói lời từ chối' }
+};
+const PART = { slant: 'đuôi mắt', open: 'đôi mắt', spacing: 'khoảng cách hai mắt', browGap: 'khoảng giữa mày và mắt', browShape: 'dáng mày', browLen: 'chân mày', glabella: 'ấn đường', thirds: 'tam đình', noseW: 'cánh mũi', noseL: 'sống mũi', mouthW: 'khuôn miệng', lip: 'đôi môi', smile: 'nét cười nơi khóe môi', jaw: 'đường hàm – cằm' };
+/* Ba chặng đời theo quan niệm dân gian: trán – mũi – cằm. dom = chặng nổi bật, nor = chặng bình thường */
+const PHASE = {
+  U: { tag: 'thượng đình · trán', focus: 'thirdsU',
+    dom: 'Tiền vận (đến khoảng 30 tuổi) là chặng ngươi dễ tỏa sáng: học nhanh, sớm được người đi trước để mắt, cơ hội đến sớm hơn bạn bè.',
+    nor: 'Tiền vận (đến khoảng 30 tuổi) đi theo nhịp đều: thành quả đến từ học hỏi bền bỉ hơn là bứt phá sớm.' },
+  M: { tag: 'trung đình · mũi', focus: 'thirdsM',
+    dom: 'Trung vận (khoảng 31–50 tuổi) là chặng vượng nhất: sự nghiệp, tiền bạc và các mối quan hệ cùng chín, đáng để ngươi dám nhận việc lớn.',
+    nor: 'Trung vận (khoảng 31–50 tuổi) vững vàng, tiến từng bậc; càng giữ nhịp đều càng thành.' },
+  L: { tag: 'hạ đình · cằm', focus: 'thirdsL',
+    dom: 'Hậu vận (sau 50 tuổi) là chặng ngươi được hưởng: nền móng gây dựng sớm thành chỗ dựa, bạn bè và con cháu quây quần.',
+    nor: 'Hậu vận (sau 50 tuổi) ổn định; chuẩn bị nền tảng từ sớm sẽ khiến chặng này nhẹ nhõm.' }
+};
+const TIER_OPEN = {
+  can: ['Căn tính — ', 'Khí chất của ngươi — ', 'Gương thấy ở ngươi — '],
+  sang: ['Điểm sáng — ', 'Ánh sáng lớn nhất của ngươi — '],
+  hung: ['Cần để ý — ', 'Điều gương nhắc ngươi — '],
+  cai: ['Cải vận — ', 'Muốn vận thêm thuận — ']
+};
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+
 function buildReading(L, topic, dateStr, f, salt, A, det) {
   det = det || {};
   const sig = Object.keys(L).sort().map(k => k + ':' + L[k]).join('|');
   const rnd = mulberry32(hash(sig + '#' + topic + (topic === 'nay' ? '#' + dateStr : '#' + (salt || ''))));
   const pick = a => a[Math.floor(rnd() * a.length)];
+  const shuf = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
   const name = TOPIC_NAME[topic] || TOPIC_NAME.chung;
   const okK = k => !A || A.conf[k] >= QC.confMin;
   const allKeys = Object.keys(FEAT_SRC), bad = allKeys.filter(k => !okK(k));
@@ -770,78 +810,95 @@ function buildReading(L, topic, dateStr, f, salt, A, det) {
     return { paras: [{ text: t, focus: 'face' }, { text: note, cls: 'note' }], topic, name, closing: t, cardText: t, speech: t, lowQuality: true };
   }
 
-  const regs = REGIONS.map(r => ({ r, ks: r.keys.filter(k => good.includes(k)) })).filter(x => x.ks.length);
-  const topicRel = x => (focus || topic === 'chung' || topic === 'nay') ? 0 : (x.r.tags.includes(topic) ? 0 : 1);
-  regs.sort((a, b) => topicRel(a) - topicRel(b));          // sort ổn định: giữ thứ tự cổ điển trong mỗi nhóm
-
   const mean = k => splitLine(traitOf(k).lines[L[k]]).mean;
-  const paras = [];
-  /* 1) Trọng tâm: trả lời thẳng điều được hỏi */
-  let headKeys;
-  if (focus) headKeys = good;
-  else if (topic === 'chung' || topic === 'nay') headKeys = TRAITS.map(t => t.key).filter(k => good.includes(k) && k !== 'shape');
-  else headKeys = TRAITS.filter(t => t.tags.includes(topic)).map(t => t.key).filter(k => good.includes(k));
-  headKeys = headKeys.filter(k => FEAT_SRC[k] && traitOf(k)).slice(0, 3);
-  let headline = '';
-  if (headKeys.length) {
-    const lead = focus ? 'Ngươi hỏi về ' + (det.focusPhrase || 'vùng này') + ' — ' : (topic === 'nay' ? 'Hôm nay — ' : topic === 'chung' ? 'Tóm lại — ' : 'Về ' + name + ' — ');
-    headline = lead + headKeys.map(mean).join('; ') + '.';
-    paras.push({ text: '🎯 ' + headline, cls: 'trait', focus: focusOf(headKeys[0], L[headKeys[0]]) });
-  }
-  if (det.prediction) paras.push({ text: PREDICT_NOTE[topic] || PREDICT_NOTE.chung, cls: 'note', focus: 'face' });
-
-  /* 2) Từng vùng: số đo → tên gọi → luận → vận dụng */
-  for (const { r, ks } of regs) {
-    const hot = !focus && topic !== 'chung' && topic !== 'nay' && r.tags.includes(topic) && r.id !== 'shape';
-    const focusKey = r.id === 'shape' ? 'face' : focusOf(ks[0], L[ks[0]]);
-    const metric = ks.map(k => METRIC[k](f)).join('; ');
-    let text;
-    if (r.id === 'shape') {
-      text = r.title + ' (' + r.tag + ', ' + metric + '): ' + OPEN[L.shape] + ' Vận dụng: ' + ACT.shape[L.shape];
-    } else {
-      const obs = [], means = [], acts = [];
-      for (const k of ks) {
-        const main = splitLine(traitOf(k).lines[L[k]]);
-        const isTerm = /cung|quan|ngũ nhãn|ngư vĩ|kiếm mi/.test(main.name) && !/gần bằng/.test(main.name);
-        obs.push(main.obs + (main.name && !isTerm ? ' (' + main.name + ')' : ''));
-        means.push(main.mean);
-        if (ACT[k] && ACT[k][L[k]]) acts.push(ACT[k][L[k]]);
-      }
-      const conn = ['', '; đồng thời ', '; thêm nữa, ', '; và còn '];
-      const merged = means.map((m, i) => conn[Math.min(i, 3)] + m).join('');
-      text = r.title + ' (' + r.tag + ') — ' + obs.join(', ') + ' [' + metric + ']. Luận: ' + merged + '. Vận dụng: ' + acts.slice(0, 2).join(' ');
-    }
-    paras.push({ text: (hot ? '⭐ ' : '• ') + text, cls: 'trait', focus: focusKey });
-  }
-
-  /* 3) Ghép các nét (chỉ khi mọi nét tạo nên cặp ấy đều đủ rõ) */
-  const combos = [];
-  for (const c of COMBOS) {
-    const need = new Set();
-    const prox = new Proxy(L, { get: (o, p) => { need.add(p); return o[p]; } });
-    let hit = false; try { hit = c.when(prox); } catch (e) { hit = false; }
-    if (hit && [...need].every(okK) && (!focus || [...need].some(k => focus.has(k)))) combos.push(c);
-  }
-  combos.sort((a, b) => (b.tags.includes(topic) ? 1 : 0) - (a.tags.includes(topic) ? 1 : 0));
-  combos.slice(0, 3).forEach(c => paras.push({ text: '🧩 Ghép nét: ' + c.text, cls: 'trait', focus: c.focus }));
-
-  if (A && bad.length && !focus) {
-    const lst = bad.slice(0, 4).map(k => KEYNAME[k]).join(', ');
-    const env = bad.some(k => ['light', 'pose', 'size', 'stab'].includes(A.why[k]));
-    paras.push({ text: 'Chưa luận: ' + lst + (bad.length > 4 ? ', …' : '') + (env ? ' — soi lại chỗ sáng, ngồi thẳng sẽ rõ hơn.' : ' — các nét còn lưng chừng, không phán bừa.'), cls: 'measure', focus: 'face' });
-  }
-
-  /* 4) Lời khuyên và ghi chú */
+  const fk = k => focusOf(k, L[k]);
+  const caut = k => CAUTION[k] && CAUTION[k][L[k]];
+  const act = k => ACT[k] && ACT[k][L[k]];
   const closing = pick(CLOSE[topic] || CLOSE.chung);
   const lesson = pick(LESSONS);
+  const paras = [];
+
+  /* ===== Hỏi riêng một bộ phận: đúng bộ phận, giọng xem tướng, ngắn ===== */
+  if (focus) {
+    const ks = good.filter(k => traitOf(k)).slice(0, 2);
+    const phrase = det.focusPhrase || 'vùng này';
+    paras.push({ text: '🎯 Ngươi hỏi về ' + phrase + ' — ' + ks.map(mean).join('; ') + '.', cls: 'trait', focus: fk(ks[0]) });
+    if (det.prediction) paras.push({ text: PREDICT_NOTE[topic] || PREDICT_NOTE.chung, cls: 'note', focus: fk(ks[0]) });
+    const cs = ks.map(caut).filter(Boolean);
+    if (cs.length) paras.push({ text: '🌑 Cần để ý — ' + cs.join('; ') + '.', cls: 'trait', focus: fk(ks[0]) });
+    const as = ks.map(act).filter(Boolean);
+    if (as.length) paras.push({ text: '🌱 Cải vận — ' + as.join(' '), cls: 'trait', focus: fk(ks[0]) });
+    paras.push({ text: '🪞 ' + closing, cls: 'close', focus: 'face' });
+    paras.push({ text: note, cls: 'note' });
+    const sp = paras.filter(p => p.cls !== 'note').map(p => p.text).join(' ');
+    return { paras, topic, name, closing, cardText: sp.length > 330 ? closing : sp, speech: sp, good, bad };
+  }
+
+  /* ===== Đọc đầy đủ: 4 tầng ===== */
+  const topicKeys = k => (topic === 'chung' || topic === 'nay') ? true : traitOf(k).tags.includes(topic);
+  const traitKeys = TRAITS.map(t => t.key).filter(k => k !== 'shape' && k !== 'thirds' && good.includes(k));
+  const used = new Set();
+
+  // 🎯 Trọng tâm theo chủ đề (chỉ khi hỏi một chủ đề cụ thể)
+  if (topic !== 'chung' && topic !== 'nay') {
+    const hk = shuf(traitKeys.filter(topicKeys)).slice(0, 2);
+    if (hk.length) {
+      hk.forEach(k => used.add(k));
+      paras.push({ text: '🎯 Về ' + name + ' — ' + hk.map(mean).join('; ') + '.', cls: 'trait', focus: fk(hk[0]) });
+      if (det.prediction) paras.push({ text: PREDICT_NOTE[topic] || PREDICT_NOTE.chung, cls: 'note', focus: 'face' });
+    }
+  } else if (topic === 'nay') {
+    paras.push({ text: '🎯 ' + pick(CLOSE.nay), cls: 'trait', focus: 'face' });
+  }
+
+  // 🔮 Căn tính: hình dạng mặt (không số đo) + vài nét khí chất
+  const shapeOK = good.includes('shape');
+  const charPool = shuf(['open', 'browShape', 'jaw', 'mouthW', 'spacing', 'lip', 'slant', 'smile', 'glabella', 'noseL'].filter(k => good.includes(k) && !used.has(k)));
+  const ck = charPool.slice(0, shapeOK ? 2 : 3);
+  ck.forEach(k => used.add(k));
+  let shapeTxt = '';
+  if (shapeOK) { const m = OPEN[L.shape].match(/thuộc (hình \S+) — (.*)$/); shapeTxt = m ? 'Ngươi thuộc ' + m[1] + ' — ' + m[2] : OPEN[L.shape]; }
+  const traitTxt = ck.map(k => PART[k] + ' cho thấy ' + mean(k)).join('; ');
+  if (shapeTxt || traitTxt) {
+    const first = shapeTxt ? shapeTxt.replace(/\.$/, '') + (traitTxt ? '. ' + cap(traitTxt) : '') : cap(traitTxt);
+    paras.push({ text: '🔮 ' + pick(TIER_OPEN.can) + first + '.', cls: 'trait', focus: shapeTxt ? 'face' : fk(ck[0]) });
+  }
+
+  // 🌗 Vận trình: ba chặng đời đọc từ trán xuống cằm
+  if (good.includes('thirds')) {
+    const lb = L.thirds, dom = lb === 'B' ? null : lb;
+    ['U', 'M', 'L'].forEach((p, i) => {
+      const pre = i === 0 ? '🌗 Vận trình (dân gian đọc từ trán xuống cằm) — ' : '   ';
+      paras.push({ text: pre + (dom === p ? PHASE[p].dom : PHASE[p].nor), cls: 'trait', focus: PHASE[p].focus });
+    });
+    if (!dom) paras[paras.length - 1].text += ' Cả ba chặng đều đặn, ít sóng gió lớn.';
+  } else {
+    paras.push({ text: '🌗 Vận trình — gương chưa soi rõ trán, mũi, cằm nên chưa luận ba chặng đời. Ngồi chỗ sáng, nhìn thẳng gương rồi hỏi lại nhé.', cls: 'trait', focus: 'face' });
+  }
+
+  // ☀️ Cát: điểm sáng đáng phát huy
+  let sk = shuf(traitKeys.filter(k => !used.has(k) && topicKeys(k))).slice(0, 2);
+  if (sk.length < 2) sk = sk.concat(shuf(traitKeys.filter(k => !used.has(k) && !sk.includes(k))).slice(0, 2 - sk.length));
+  if (!sk.length) sk = shuf(traitKeys).slice(0, 2);
+  if (sk.length) paras.push({ text: '☀️ ' + pick(TIER_OPEN.sang) + sk.map(k => PART[k] + ' cho thấy ' + mean(k)).join('; ') + '.', cls: 'trait', focus: fk(sk[0]) });
+
+  // 🌑 Hung: mặt trái của chính những điểm sáng, nói như lời nhắc
+  const hk2 = sk.concat(good.includes('shape') ? ['shape'] : []).filter(k => caut(k) || (k === 'shape' && CAUTION.shape[L.shape])).slice(0, 3);
+  const cautOf = k => k === 'shape' ? CAUTION.shape[L.shape] : caut(k);
+  if (hk2.length) paras.push({ text: '🌑 ' + pick(TIER_OPEN.hung) + hk2.map(cautOf).join('; ') + '. Chỉ là nét cần để ý, không phải điềm xấu.', cls: 'trait', focus: hk2[0] === 'shape' ? 'face' : fk(hk2[0]) });
+
+  // 🌱 Cải vận: việc cụ thể ứng với từng điểm cần để ý
+  const ak = hk2.map(k => k === 'shape' ? ACT.shape[L.shape] : act(k)).filter(Boolean).slice(0, 3);
+  if (ak.length) paras.push({ text: '🌱 ' + pick(TIER_OPEN.cai) + ak.map((a, i) => (i + 1) + ') ' + a.replace(/\.$/, '') + '.').join(' '), cls: 'trait', focus: 'face' });
+
   paras.push({ text: '🪞 ' + closing, cls: 'close', focus: 'face' });
   paras.push({ text: '✨ ' + lesson, cls: 'close', focus: 'face' });
   paras.push({ text: note, cls: 'note' });
 
-  const head = combos[0] ? combos[0].text : headline;
-  const full = (head ? head + ' ' : '') + closing;
-  const speech = [headline, combos[0] ? combos[0].text : '', closing, lesson].filter(Boolean).join(' ');
-  return { paras, topic, name, closing, cardText: full.length > 330 ? closing : full, speech, good, bad };
+  const body = paras.filter(p => p.cls !== 'note');
+  const sp = body.map(p => p.text.trim()).join(' ');
+  const card = (paras.find(p => p.text.startsWith('🔮')) || {}).text || '';
+  return { paras, topic, name, closing, cardText: card && card.length <= 330 ? card.replace(/^🔮\s*/, '') : closing, speech: sp, good, bad };
 }
 
 /* ---------- hiểu câu hỏi ---------- */
@@ -974,7 +1031,7 @@ function nextSalt() {
 }
 /* ---------- giọng nói của gương ---------- */
 const TTS = 'speechSynthesis' in window;
-const VER = 'v6';
+const VER = 'v7';
 let viVoices = [], speakToken = 0, lastSpeech = '', tipShown = false;
 function loadVoices() { if (TTS) viVoices = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang) || /vi[eệ]t/i.test(v.name)); }
 if (TTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; } }
