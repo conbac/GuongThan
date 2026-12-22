@@ -48,6 +48,8 @@ h1{margin:0;font-size:44px;letter-spacing:2px;background:linear-gradient(180deg,
 .top b{color:var(--gold);letter-spacing:1px;font-size:18px}
 .icon{background:rgba(255,255,255,.07);border:1px solid rgba(240,207,122,.25);color:var(--ink);border-radius:12px;
   width:40px;height:40px;font-size:18px}
+.icon.off{opacity:.38}
+.icon.active{background:rgba(240,207,122,.28);border-color:rgba(240,207,122,.8)}
 .mirror{position:relative;width:min(72vw,330px,32vh);aspect-ratio:3/4;border-radius:50%/44%;padding:9px;flex:none;
   background:linear-gradient(145deg,#f7e3a1,#b8862b 32%,#f3d98a 55%,#8a5f17 80%,#e9c76a);
   box-shadow:0 0 40px rgba(240,207,122,.32),0 0 120px rgba(120,80,220,.4),inset 0 0 12px rgba(0,0,0,.6)}
@@ -116,9 +118,13 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:satura
 <!-- ============ MÀN GƯƠNG ============ -->
 <section id="main" class="screen">
   <div class="top">
-    <span style="width:40px"></span>
+    <span style="width:132px"></span>
     <b>🪞 Gương Thần</b>
-    <button class="icon" id="sound" title="Bật/tắt giọng gương">🔊</button>
+    <div style="display:flex;gap:6px">
+      <button class="icon" id="spotToggle" title="Bật/tắt luồng sáng soi">🔦</button>
+      <button class="icon" id="geometryToggle" title="Hiện lưới đo khuôn mặt">📐</button>
+      <button class="icon" id="sound" title="Bật/tắt giọng gương">🔊</button>
+    </div>
   </div>
   <div class="mirror" id="mirror">
     <div class="glass">
@@ -676,32 +682,32 @@ function assess(med, spr, q, luma) {
    Mọi nét đủ tin cậy đều có mặt; không bốc ngẫu nhiên. Phần ngẫu nhiên (theo hạt giống) chỉ là cách diễn đạt.
    =================================================================== */
 const REGIONS = [
-  { id: 'shape', title: 'Ngũ hình – dáng mặt', keys: ['shape'], tags: ['tinh', 'nghiep', 'tai', 'binh', 'nay', 'chung'] },
-  { id: 'thirds', title: 'Tam đình', keys: ['thirds'], tags: ['nghiep', 'tai', 'binh'] },
-  { id: 'brow', title: 'Lông mày và ấn đường', keys: ['browShape', 'browLen', 'browGap', 'glabella'], tags: ['nghiep', 'binh'] },
-  { id: 'eye', title: 'Đôi mắt', keys: ['open', 'slant', 'spacing'], tags: ['tinh', 'binh'] },
-  { id: 'nose', title: 'Mũi', keys: ['noseL', 'noseW'], tags: ['tai', 'nghiep'] },
-  { id: 'mouth', title: 'Miệng và môi', keys: ['mouthW', 'lip', 'smile'], tags: ['tinh', 'tai'] },
-  { id: 'jaw', title: 'Cằm – hàm', keys: ['jaw'], tags: ['binh', 'nghiep'] }
+  { id: 'shape', title: 'Dáng mặt', tag: 'Ngũ hình', keys: ['shape'], tags: ['tinh', 'nghiep', 'tai', 'binh', 'nay', 'chung'] },
+  { id: 'thirds', title: 'Tam đình', tag: 'tiền – trung – hậu vận', keys: ['thirds'], tags: ['nghiep', 'tai', 'binh'] },
+  { id: 'brow', title: 'Mày và ấn đường', tag: 'Bảo thọ quan · Huynh đệ · Điền trạch · Mệnh cung', keys: ['browShape', 'browLen', 'browGap', 'glabella'], tags: ['nghiep', 'binh'] },
+  { id: 'eye', title: 'Đôi mắt', tag: 'Giám sát quan · Phu thê cung · ngũ nhãn', keys: ['open', 'slant', 'spacing'], tags: ['tinh', 'binh'] },
+  { id: 'nose', title: 'Mũi', tag: 'Thẩm biện quan · Tài bạch cung', keys: ['noseL', 'noseW'], tags: ['tai', 'nghiep'] },
+  { id: 'mouth', title: 'Miệng và môi', tag: 'Xuất nạp quan', keys: ['mouthW', 'lip', 'smile'], tags: ['tinh', 'tai'] },
+  { id: 'jaw', title: 'Cằm – hàm', tag: 'Địa các · Nô bộc cung', keys: ['jaw'], tags: ['binh', 'nghiep'] }
 ];
 const nf = (v, d) => Number(v).toFixed(d == null ? 2 : d).replace('.', ',');
 const pcs = v => nf(v * 100, 0) + '%';
 const METRIC = {
-  shape: f => 'mặt cao/rộng ≈ ' + nf(f.faceRatio) + ', hàm/mặt ≈ ' + nf(f.jawRatio),
-  jaw: f => 'hàm/mặt ≈ ' + nf(f.jawRatio),
-  thirds: f => 'trán : mũi : cằm ≈ ' + nf(f.tU * 100, 0) + ' : ' + nf(f.tM * 100, 0) + ' : ' + nf(f.tL * 100, 0),
-  spacing: f => 'hai mắt cách ≈ ' + nf(f.eyeSpacing, 1) + ' chiều dài mắt',
-  open: f => 'độ mở mắt ≈ ' + nf(f.eyeOpen),
-  slant: f => 'đuôi mắt lệch ≈ ' + nf(f.eyeSlant * 100, 0) + '%',
-  browGap: f => 'mày – mắt ≈ ' + nf(f.browGap) + ' chiều dài mắt',
-  browShape: f => 'độ cong mày ≈ ' + nf(f.browArch) + ', độ dốc ≈ ' + nf(f.browSlope),
-  browLen: f => 'mày vượt đuôi mắt ≈ ' + nf(f.browOver),
-  glabella: f => 'ấn đường ≈ ' + nf(f.glabella, 1) + ' chiều dài mắt',
-  noseW: f => 'cánh mũi/mặt ≈ ' + pcs(f.noseW),
-  noseL: f => 'sống mũi/mặt ≈ ' + pcs(f.noseL),
-  mouthW: f => 'miệng/mặt ≈ ' + pcs(f.mouthW),
-  lip: f => 'độ dày môi ≈ ' + nf(f.lip),
-  smile: f => 'khóe môi nâng ≈ ' + nf(f.lift * 100, 1) + '%'
+  shape: f => 'cao/rộng ' + nf(f.faceRatio) + ', hàm/mặt ' + nf(f.jawRatio),
+  jaw: f => 'hàm/mặt ' + nf(f.jawRatio),
+  thirds: f => 'trán:mũi:cằm = ' + nf(f.tU * 100, 0) + ':' + nf(f.tM * 100, 0) + ':' + nf(f.tL * 100, 0),
+  spacing: f => 'hai mắt cách ' + nf(f.eyeSpacing, 1) + ' mắt',
+  open: f => 'độ mở mắt ' + nf(f.eyeOpen),
+  slant: f => 'đuôi mắt lệch ' + nf(f.eyeSlant * 100, 0) + '%',
+  browGap: f => 'mày–mắt ' + nf(f.browGap),
+  browShape: f => 'độ cong mày ' + nf(f.browArch),
+  browLen: f => 'mày vượt đuôi mắt ' + nf(f.browOver),
+  glabella: f => 'ấn đường ' + nf(f.glabella, 1) + ' mắt',
+  noseW: f => 'cánh mũi ' + pcs(f.noseW) + ' mặt',
+  noseL: f => 'sống mũi ' + pcs(f.noseL) + ' mặt',
+  mouthW: f => 'miệng ' + pcs(f.mouthW) + ' mặt',
+  lip: f => 'độ dày môi ' + nf(f.lip),
+  smile: f => 'khóe môi nâng ' + nf(f.lift * 100, 1) + '%'
 };
 /* tách một câu luận thành: điều gương thấy / tên gọi trong nhân tướng học / ý luận */
 function splitLine(s) {
@@ -715,95 +721,126 @@ function splitLine(s) {
 function traitOf(key) { return TRAITS.find(t => t.key === key); }
 const LIGHTWORD = l => !Number.isFinite(l) ? '' : l < 55 ? 'khá tối' : l < 85 ? 'hơi yếu' : l > 225 ? 'chói' : 'ổn';
 
-function buildReading(L, topic, dateStr, f, salt, A) {
+/* Vận dụng thực tế: mỗi nét một việc cụ thể, làm được ngay */
+const ACT = {
+  shape: { moc: 'Chọn con đường học dài hơi; ngươi càng bền càng vững.', kim: 'Giữ nguyên tắc rõ ràng, nhưng chừa chỗ cho người khác góp ý.', tho: 'Tin vào sự ổn định, đồng thời thử một việc mới mỗi quý.',
+    thuy: 'Thử nhiều hướng nhỏ rồi chọn hướng mình thấy hợp nhất.', hoa: 'Chọn việc cần nhiệt huyết, và chừa thời gian nghỉ giữa các đợt dốc sức.', heart: 'Dành giờ cố định cho việc sáng tạo, và giữ năng lượng của mình.', mix: 'Linh hoạt là thế mạnh: đổi cách làm theo từng hoàn cảnh.' },
+  slant: { up: 'Mở lời trước nhưng cho mối quan hệ thời gian chín.', flat: 'Giữ nhịp liên lạc đều đặn; bền hơn bùng nổ.', down: 'Nói ra điều mình cần; hiền hậu phải được nói ra mới thành hiểu nhau.' },
+  open: { big: 'Ghi lại điều quan sát được; ngươi hợp việc cần cảm nhận con người.', narrow: 'Cho mình thời gian nghĩ kỹ trước khi quyết; ngươi hợp việc cần chiều sâu.', mid: 'Quyết định bằng cả cảm nhận lẫn số liệu.' },
+  spacing: { wide: 'Chia bớt việc cho người khác; nhìn rộng nên dễ ôm quá nhiều.', close: 'Mỗi quý chọn tối đa hai mục tiêu để dồn lực.', mid: 'Hợp lộ trình dài hạn; giữ nhịp đều.' },
+  browGap: { high: 'Đặt mục tiêu theo năm, tích lũy theo tháng.', close: 'Chốt nhanh nhưng dành mười phút rà lại trước khi gửi hay ký.', mid: 'Đặt một mục tiêu nhỏ về nhà cửa hoặc tích lũy và theo đều.' },
+  browShape: { arch: 'Chủ động nhờ người đi trước góp ý; ngươi dễ được giúp.', rise: 'Nhận một vai dẫn dắt nhỏ, và nhớ lắng nghe trước khi quyết.', flat: 'Viết mục tiêu ra giấy; ngươi hợp làm việc có kế hoạch.', down: 'Tập từ chối nhẹ nhàng để khỏi quá tải.' },
+  browLen: { long: 'Mỗi tuần hỏi thăm một bạn bè hoặc đồng nghiệp.', short: 'Chủ động vun đắp: một tin nhắn mỗi tuần là đủ.', mid: 'Đừng để quan hệ tốt nguội vì lâu không liên lạc.' },
+  glabella: { wide: 'Thử cơ hội mới ở quy mô nhỏ trước.', narrow: 'Cẩn trọng quá thì dễ căng; xếp giờ nghỉ cho đầu óc.', mid: 'Khi phân vân, kẻ hai cột lợi và hại rồi quyết.' },
+  thirds: { U: 'Đầu tư vào học hỏi và kỹ năng ngay từ sớm.', M: 'Dồn sức cho mục tiêu chính của giai đoạn này.', L: 'Xây nền lâu dài: nghề, các mối quan hệ, quỹ dự phòng.', B: 'Giữ nhịp đều, tránh chạy theo những điều cực đoan.' },
+  noseW: { wide: 'Lập quỹ dự phòng trước rồi mới nghĩ đến đầu tư.', slim: 'Theo dõi chi tiêu nhỏ hằng tháng; ngươi hợp tính toán kỹ.', mid: 'Chia thu nhập theo tỷ lệ cố định: chi tiêu, tiết kiệm, phát triển bản thân.' },
+  noseL: { long: 'Viết mục tiêu một năm và kiểm tra mỗi tháng.', short: 'Tận dụng sự nhanh nhẹn, nhưng đọc kỹ điều khoản trước khi nhận việc.', mid: 'Nghe góp ý rồi quyết; chính kiến sẽ vững hơn.' },
+  mouthW: { wide: 'Lấy lời nói làm thế mạnh: thuyết trình, giới thiệu, kết nối.', small: 'Nói ít mà chắc; hãy chia sẻ chính kiến sớm hơn một chút.', mid: 'Chuẩn bị ba ý chính trước cuộc nói chuyện quan trọng.' },
+  lip: { full: 'Thể hiện tình cảm bằng việc làm cụ thể, đừng chỉ bằng lời.', thin: 'Cho phép mình nói ra điều cảm nhận.', mid: 'Chân thành mà vẫn giữ ranh giới.' },
+  smile: { lift: 'Mỉm cười khi gặp người mới; đó là lợi thế của ngươi.', flat: 'Mỉm cười sớm hơn một chút; nghiêm túc của ngươi sẽ ấm lên.' },
+  jaw: { square: 'Bền bỉ nhưng đừng gồng một mình; hãy nhờ giúp khi cần.', taper: 'Tìm nơi yên tĩnh để làm việc sáng tạo, và nhớ nghỉ ngơi.', soft: 'Giữ ranh giới rõ ràng để tốt bụng không thành thiệt thòi.' }
+};
+const PREDICT_NOTE = {
+  tinh: 'Tướng mặt không định được ngày duyên đến; nó chỉ chỉ ra khuynh hướng. Điều quyết định là cách ngươi chọn và giữ người.',
+  nghiep: 'Tướng mặt không hẹn được ngày thăng tiến; nó chỉ chỉ ra thế mạnh. Kết quả đến từ việc ngươi làm ra.',
+  tai: 'Tướng mặt không chỉ ra ngày phát tài; thu nhập thật cần kế hoạch, số liệu và quản lý rủi ro.',
+  binh: 'Tướng mặt không hẹn được ngày yên ổn; yên ổn đến từ việc ngươi xử lý từng chuyện nhỏ.',
+  nay: 'Gương không đoán sự kiện cụ thể; ta chỉ gợi ý cách dùng thế mạnh của ngươi hôm nay.',
+  chung: 'Tướng mặt chỉ nói khuynh hướng, không hẹn ngày giờ; hành động của ngươi mới là điều quyết định.'
+};
+
+function buildReading(L, topic, dateStr, f, salt, A, det) {
+  det = det || {};
   const sig = Object.keys(L).sort().map(k => k + ':' + L[k]).join('|');
   const rnd = mulberry32(hash(sig + '#' + topic + (topic === 'nay' ? '#' + dateStr : '#' + (salt || ''))));
   const pick = a => a[Math.floor(rnd() * a.length)];
   const name = TOPIC_NAME[topic] || TOPIC_NAME.chung;
   const okK = k => !A || A.conf[k] >= QC.confMin;
-  const allKeys = Object.keys(FEAT_SRC), good = allKeys.filter(okK), bad = allKeys.filter(k => !okK(k));
+  const allKeys = Object.keys(FEAT_SRC), bad = allKeys.filter(k => !okK(k));
   const note = topic === 'tai' ? NOTE_TAI : NOTE_ALL;
+  const focus = det.focusKeys && det.focusKeys.length ? new Set(det.focusKeys) : null;
+  const scopeKeys = focus ? allKeys.filter(k => focus.has(k)) : allKeys;
+  const good = scopeKeys.filter(okK);
 
-  if (A && good.length < QC.minKeys) {
-    const why = [...new Set(bad.map(k => A.why[k]).filter(Boolean))].map(w => WHY[w]).slice(0, 2).join(', ');
-    const t = 'Gương chưa nhìn đủ rõ để luận cho đúng' + (why ? ' (' + why + ')' : '') + '. Ngươi thử ngồi chỗ sáng, nhìn thẳng vào gương, giữ yên vài giây rồi hỏi lại nhé.';
+  const whyOf = ks => [...new Set(ks.map(k => A && A.why[k]).filter(Boolean))].map(w => WHY[w]).slice(0, 2).join(', ');
+  if (A && allKeys.filter(okK).length < QC.minKeys || (focus && !good.length)) {
+    const why = whyOf(focus ? scopeKeys : bad);
+    const area = focus && det.focusPhrase ? det.focusPhrase : 'khuôn mặt';
+    const t = 'Gương chưa nhìn đủ rõ ' + area + ' để luận cho đúng' + (why ? ' (' + why + ')' : '') + '. Ngồi chỗ sáng, nhìn thẳng gương, giữ yên vài giây rồi hỏi lại nhé.';
     return { paras: [{ text: t, focus: 'face' }, { text: note, cls: 'note' }], topic, name, closing: t, cardText: t, speech: t, lowQuality: true };
   }
 
-  const paras = [];
-  paras.push({ text: pick(INTROS) + ' Gương nhìn trước, luận sau.', focus: 'face' });
-  if (A) {
-    const bits = ['gương nhận rõ ' + good.length + '/' + allKeys.length + ' nét'];
-    const lw = LIGHTWORD(A.luma); if (lw) bits.push('ánh sáng ' + lw);
-    paras.push({ text: '🔎 ' + bits.join(' · ') + '. Chỉ những nét rõ mới được luận.', cls: 'measure', focus: 'face' });
-  }
+  const regs = REGIONS.map(r => ({ r, ks: r.keys.filter(k => good.includes(k)) })).filter(x => x.ks.length);
+  const topicRel = x => (focus || topic === 'chung' || topic === 'nay') ? 0 : (x.r.tags.includes(topic) ? 0 : 1);
+  regs.sort((a, b) => topicRel(a) - topicRel(b));          // sort ổn định: giữ thứ tự cổ điển trong mỗi nhóm
 
-  const order = REGIONS.slice().sort((a, b) => {
-    const fixed = r => r.id === 'shape' ? 0 : r.id === 'thirds' ? 1 : 2;
-    if (fixed(a) !== fixed(b)) return fixed(a) - fixed(b);
-    return (a.tags.includes(topic) ? 0 : 1) - (b.tags.includes(topic) ? 0 : 1);
-  });
-  const meanings = [];
-  for (const r of order) {
-    const ks = r.keys.filter(okK);
-    if (!ks.length) continue;
-    const hot = topic !== 'chung' && topic !== 'nay' && r.tags.includes(topic) && r.id !== 'shape';
-    const metric = ks.map(k => METRIC[k](f)).join(' · ');
+  const mean = k => splitLine(traitOf(k).lines[L[k]]).mean;
+  const paras = [];
+  /* 1) Trọng tâm: trả lời thẳng điều được hỏi */
+  let headKeys;
+  if (focus) headKeys = good;
+  else if (topic === 'chung' || topic === 'nay') headKeys = TRAITS.map(t => t.key).filter(k => good.includes(k) && k !== 'shape');
+  else headKeys = TRAITS.filter(t => t.tags.includes(topic)).map(t => t.key).filter(k => good.includes(k));
+  headKeys = headKeys.filter(k => FEAT_SRC[k] && traitOf(k)).slice(0, 3);
+  let headline = '';
+  if (headKeys.length) {
+    const lead = focus ? 'Ngươi hỏi về ' + (det.focusPhrase || 'vùng này') + ' — ' : (topic === 'nay' ? 'Hôm nay — ' : topic === 'chung' ? 'Tóm lại — ' : 'Về ' + name + ' — ');
+    headline = lead + headKeys.map(mean).join('; ') + '.';
+    paras.push({ text: '🎯 ' + headline, cls: 'trait', focus: focusOf(headKeys[0], L[headKeys[0]]) });
+  }
+  if (det.prediction) paras.push({ text: PREDICT_NOTE[topic] || PREDICT_NOTE.chung, cls: 'note', focus: 'face' });
+
+  /* 2) Từng vùng: số đo → tên gọi → luận → vận dụng */
+  for (const { r, ks } of regs) {
+    const hot = !focus && topic !== 'chung' && topic !== 'nay' && r.tags.includes(topic) && r.id !== 'shape';
     const focusKey = r.id === 'shape' ? 'face' : focusOf(ks[0], L[ks[0]]);
-    paras.push({ text: '📏 ' + r.title + ': ' + metric, cls: 'measure', focus: focusKey });
+    const metric = ks.map(k => METRIC[k](f)).join('; ');
     let text;
     if (r.id === 'shape') {
-      const open = pick([OPEN[L.shape] || OPEN.mix].concat(OPEN_ALT[L.shape] || OPEN_ALT.mix));
-      text = 'Gương đo dáng mặt — người xưa gọi là ngũ hình. ' + open;
-      meanings.push(open);
+      text = r.title + ' (' + r.tag + ', ' + metric + '): ' + OPEN[L.shape] + ' Vận dụng: ' + ACT.shape[L.shape];
     } else {
-      const obs = [], names = [], means = [];
+      const obs = [], means = [], acts = [];
       for (const k of ks) {
-        const t = traitOf(k), main = splitLine(t.lines[L[k]]);
+        const main = splitLine(traitOf(k).lines[L[k]]);
         const isTerm = /cung|quan|ngũ nhãn|ngư vĩ|kiếm mi/.test(main.name) && !/gần bằng/.test(main.name);
         obs.push(main.obs + (main.name && !isTerm ? ' (' + main.name + ')' : ''));
-        if (main.name && isTerm) names.push(main.name);
         means.push(main.mean);
+        if (ACT[k] && ACT[k][L[k]]) acts.push(ACT[k][L[k]]);
       }
-      const conn = ['', 'đồng thời ', 'thêm nữa, ', 'và còn '];
-      const merged = means.map((m, i) => (conn[Math.min(i, conn.length - 1)] || '') + m).join('; ');
-      text = 'Gương thấy ' + obs.join('; ') + '.' + (names.length ? ' Nhân tướng học dân gian gọi là ' + names.join('; ') + '.' : '') +
-        ' Luận: ' + merged + '.';
-      meanings.push(...means);
+      const conn = ['', '; đồng thời ', '; thêm nữa, ', '; và còn '];
+      const merged = means.map((m, i) => conn[Math.min(i, 3)] + m).join('');
+      text = r.title + ' (' + r.tag + ') — ' + obs.join(', ') + ' [' + metric + ']. Luận: ' + merged + '. Vận dụng: ' + acts.slice(0, 2).join(' ');
     }
     paras.push({ text: (hot ? '⭐ ' : '• ') + text, cls: 'trait', focus: focusKey });
   }
 
-  /* ghép các nét liên quan — chỉ khi mọi nét tạo nên cặp ấy đều đủ tin cậy */
+  /* 3) Ghép các nét (chỉ khi mọi nét tạo nên cặp ấy đều đủ rõ) */
   const combos = [];
   for (const c of COMBOS) {
     const need = new Set();
     const prox = new Proxy(L, { get: (o, p) => { need.add(p); return o[p]; } });
     let hit = false; try { hit = c.when(prox); } catch (e) { hit = false; }
-    if (hit && [...need].every(okK)) combos.push(c);
+    if (hit && [...need].every(okK) && (!focus || [...need].some(k => focus.has(k)))) combos.push(c);
   }
   combos.sort((a, b) => (b.tags.includes(topic) ? 1 : 0) - (a.tags.includes(topic) ? 1 : 0));
-  if (combos.length) {
-    const cs = combos.slice(0, 3);
-    paras.push({ text: '🧩 Ghép các nét lại, gương thấy:', focus: 'face' });
-    cs.forEach(c => paras.push({ text: '• ' + c.text, cls: 'trait', focus: c.focus }));
-  }
-  if (A && bad.length) {
-    const lst = bad.slice(0, 4).map(k => KEYNAME[k] + ' (' + WHY[A.why[k]] + ')').join('; ');
+  combos.slice(0, 3).forEach(c => paras.push({ text: '🧩 Ghép nét: ' + c.text, cls: 'trait', focus: c.focus }));
+
+  if (A && bad.length && !focus) {
+    const lst = bad.slice(0, 4).map(k => KEYNAME[k]).join(', ');
     const env = bad.some(k => ['light', 'pose', 'size', 'stab'].includes(A.why[k]));
-    paras.push({ text: 'Gương chưa dám luận: ' + lst + (bad.length > 4 ? '; …' : '') + '. ' +
-      (env ? 'Soi lại ở chỗ sáng, ngồi thẳng, giữ yên vài giây thì gương sẽ luận thêm.' : 'Gương không phán bừa những nét còn lưng chừng.'), cls: 'measure', focus: 'face' });
+    paras.push({ text: 'Chưa luận: ' + lst + (bad.length > 4 ? ', …' : '') + (env ? ' — soi lại chỗ sáng, ngồi thẳng sẽ rõ hơn.' : ' — các nét còn lưng chừng, không phán bừa.'), cls: 'measure', focus: 'face' });
   }
 
+  /* 4) Lời khuyên và ghi chú */
   const closing = pick(CLOSE[topic] || CLOSE.chung);
   const lesson = pick(LESSONS);
   paras.push({ text: '🪞 ' + closing, cls: 'close', focus: 'face' });
   paras.push({ text: '✨ ' + lesson, cls: 'close', focus: 'face' });
   paras.push({ text: note, cls: 'note' });
 
-  const head = combos[0] ? combos[0].text : (meanings[1] ? 'Gương thấy ngươi ' + meanings[1] + '.' : '');
+  const head = combos[0] ? combos[0].text : headline;
   const full = (head ? head + ' ' : '') + closing;
-  const speech = [paras[0].text, combos[0] ? combos[0].text : '', closing, lesson].filter(Boolean).join(' ');
+  const speech = [headline, combos[0] ? combos[0].text : '', closing, lesson].filter(Boolean).join(' ');
   return { paras, topic, name, closing, cardText: full.length > 330 ? closing : full, speech, good, bad };
 }
 
@@ -823,14 +860,39 @@ const HEALTH = ['benh', 'suc khoe', 'ung thu', 'mang thai', 'co thai', 'bac si',
 
 function detectTopic(q) {
   const t = norm(q).replace(/yeu cau/g, '');
-  if (CRISIS.some(w => has(t, w))) return { topic: 'chung', flag: 'crisis' };
-  if (HEALTH.some(w => has(t, w))) return { topic: 'chung', flag: 'health' };
-  let best = 'chung', bestN = 0;
+  if (CRISIS.some(w => has(t, w))) return { topic: 'chung', flag: 'crisis', focusKeys: [], prediction: false };
+  if (HEALTH.some(w => has(t, w))) return { topic: 'chung', flag: 'health', focusKeys: [], prediction: false };
+  let topic = 'chung', bestN = 0;
   for (const k of Object.keys(KW)) {
     const n = KW[k].filter(w => has(t, w)).length;
-    if (n > bestN) { best = k; bestN = n; }
+    if (n > bestN) { topic = k; bestN = n; }
   }
-  return { topic: best, flag: null };
+  /* bộ phận được hỏi đích danh: cụm dài khớp trước, tránh "mắt" bắt nhầm "đuôi mắt" */
+  const focusRules = [
+    { keys: ['glabella'], words: ['ấn đường', 'giữa hai đầu lông mày', 'giữa hai chân mày', 'giữa hai lông mày', 'giữa hai mày'] },
+    { keys: ['spacing'], words: ['khoảng cách hai mắt', 'khoảng cách giữa hai mắt', 'cự ly hai mắt', 'hai mắt xa nhau', 'hai mắt gần nhau', 'ngũ nhãn'] },
+    { keys: ['open'], words: ['độ mở mí mắt', 'độ mở mắt', 'mí mắt', 'mắt to', 'mắt nhỏ'] },
+    { keys: ['slant'], words: ['đuôi mắt', 'khóe mắt', 'khóe ngoài mắt'] },
+    { keys: ['browGap'], words: ['khoảng mày mắt', 'khoảng cách mày mắt', 'khoảng cách giữa mày và mắt', 'mày mắt', 'điền trạch'] },
+    { keys: ['browShape', 'browLen'], words: ['hình lông mày', 'dáng lông mày', 'đuôi lông mày', 'lông mày', 'chân mày', 'đôi mày', 'huynh đệ'] },
+    { keys: ['noseW'], words: ['cánh mũi', 'độ rộng mũi', 'bề ngang mũi', 'lỗ mũi', 'tài bạch'] },
+    { keys: ['noseL'], words: ['sống mũi', 'sơn căn', 'chuẩn đầu', 'chiều dài mũi'] },
+    { keys: ['mouthW'], words: ['độ rộng miệng', 'chiều rộng miệng', 'khuôn miệng'] },
+    { keys: ['lip'], words: ['đôi môi', 'bờ môi', 'độ dày môi', 'môi trên', 'môi dưới'] },
+    { keys: ['smile'], words: ['khóe miệng', 'khóe môi', 'nụ cười'] },
+    { keys: ['jaw'], words: ['đường hàm', 'xương hàm', 'hàm dưới', 'cằm', 'địa các'] },
+    { keys: ['thirds'], words: ['thượng đình', 'trung đình', 'hạ đình', 'tam đình', 'vùng trán', 'trán'] },
+    { keys: ['shape'], words: ['ngũ hình', 'hình mặt', 'dáng mặt', 'khuôn mặt'] },
+    { keys: ['spacing', 'open', 'slant'], words: ['mắt', 'đôi mắt'] },
+    { keys: ['noseW', 'noseL'], words: ['mũi'] },
+    { keys: ['mouthW', 'lip', 'smile'], words: ['miệng'] }
+  ];
+  const hits = focusRules.flatMap(rule => rule.words
+    .filter(w => { const nw = norm(w); return nw.length <= 3 ? has(t, nw) : t.includes(nw); })
+    .map(word => ({ keys: rule.keys, word, len: word.length }))).sort((a, b) => b.len - a.len);
+  const m = hits[0] || null;
+  const predictionWords = ['bao gio', 'khi nao', 'co giau khong', 'co phat tai khong', 'co lay duoc', 'co ket hon', 'co thanh cong khong', 'van menh', 'so menh', 'hau van', 'tien van', 'trung van', 'co may man khong'];
+  return { topic, flag: null, focusKeys: m ? m.keys : [], focusPhrase: m ? m.word : '', prediction: predictionWords.some(w => t.includes(w)) };
 }
 /*PURE:END*/
 
@@ -848,6 +910,10 @@ if (DEBUG) dbg.style.display = 'block';
 let faceMesh = null, busy = false, errCount = 0, stream = null, running = false, lastTs = 0;
 let buf = [], qbuf = [], lumaBuf = [], frameN = 0, goodFrames = 0, state = 'boot', soundOn = (() => { try { return localStorage.getItem('gt_sound') !== '0'; } catch (e) { return true; } })();
 let typingToken = 0, skipTyping = false, lastReading = null, snapshot = null, lastHint = '';
+/* mất mặt → tạm dừng, nhận lại mặt → luận tiếp phần dang dở (không bắt đầu lại) */
+let smoothLm = null, missing = 0, lost = false, paused = false, spotSaved = null;
+let activeParas = null, readProg = { i: 0, c: 0 }, readDone = true;
+async function gate(tok) { while (paused && tok === typingToken) await sleep(150); return tok === typingToken; }
 
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
@@ -856,33 +922,48 @@ function showScreen(id) {
 function setHint(t) { if (t !== lastHint) { hintEl.textContent = t; lastHint = t; } }
 
 /* ---------- gõ chữ từng nét ---------- */
-async function typeParas(paras) {
+async function typeParas(paras, track) {
   const tok = ++typingToken; skipTyping = false;
   speechEl.innerHTML = '';
   const useFocus = paras.some(p => p.focus);
   if (!useFocus) setSpot('off');
-  for (const p of paras) {
+  for (let pi = 0; pi < paras.length; pi++) {
+    const p = paras[pi];
+    if (!(await gate(tok))) return;
+    if (track) { readProg.i = pi; readProg.c = 0; }
     const el = document.createElement('p');
     if (p.cls) el.className = p.cls;
     speechEl.appendChild(el);
     if (p.focus) {
       const changed = !(spot.mode === 'focus' && spot.key === p.focus);
       setSpot('focus', p.focus);
-      if (changed && !skipTyping) { await sleep(1000); if (tok !== typingToken) return; }
+      if (changed && !skipTyping) { await sleep(1000); if (!(await gate(tok))) return; }
     }
     const t = p.text;
     if (p.dots) { el.textContent = t; el.classList.add('dots'); continue; }
     for (let i = 0; i < t.length; i += 3) {
       if (tok !== typingToken) return;
+      if (paused && !(await gate(tok))) return;
       if (skipTyping) { el.textContent = t; break; }
       el.textContent = t.slice(0, i + 3);
+      if (track) readProg.c = Math.min(t.length, i + 3);
       bubble.scrollTop = bubble.scrollHeight;
       await sleep(20);
     }
     el.textContent = t;
+    if (track) readProg.c = t.length;
     bubble.scrollTop = bubble.scrollHeight;
   }
   if (useFocus) { await sleep(1400); if (tok === typingToken) setSpot('off'); }
+}
+function remainingSpeech() {
+  if (!activeParas) return '';
+  const out = [];
+  for (let i = readProg.i; i < activeParas.length; i++) {
+    const t = activeParas[i].text || '';
+    out.push(i === readProg.i ? t.slice(readProg.c) : t);
+  }
+  return out.join(' ').replace(/\[[^\]]*\]/g, '').replace(/[•🪞✨⭐🎯🧩]/g, '').replace(/\s+/g, ' ').trim();
 }
 const say = text => typeParas([{ text }]);
 bubble.addEventListener('click', () => { skipTyping = true; });
@@ -893,7 +974,7 @@ function nextSalt() {
 }
 /* ---------- giọng nói của gương ---------- */
 const TTS = 'speechSynthesis' in window;
-const VER = 'v5.1';
+const VER = 'v6';
 let viVoices = [], speakToken = 0, lastSpeech = '', tipShown = false;
 function loadVoices() { if (TTS) viVoices = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang) || /vi[eệ]t/i.test(v.name)); }
 if (TTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; } }
@@ -971,15 +1052,45 @@ setSoundUI();
 
 
 /* ---------- camera + model ---------- */
+function stopCamera() {
+  try { if (stream) stream.getTracks().forEach(t => { t.onended = t.onmute = t.onunmute = null; t.stop(); }); } catch (e) { }
+  stream = null;
+  try { video.srcObject = null; } catch (e) { }
+}
+function waitVideo(ms) {
+  return new Promise((res, rej) => {
+    const t0 = performance.now();
+    (function chk() {
+      if (video.videoWidth > 0 && video.readyState >= 2) return res();
+      if (performance.now() - t0 > ms) return rej(new Error('camera không có hình'));
+      setTimeout(chk, 100);
+    })();
+  });
+}
 async function openCamera() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     const e = new Error('insecure'); e.name = 'Insecure'; throw e;
   }
-  stream = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 960 } }, audio: false
-  });
+  stopCamera();
+  const tries = [
+    { video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 640 }, frameRate: { ideal: 24, max: 30 } }, audio: false },
+    { video: { facingMode: 'user' }, audio: false },
+    { video: true, audio: false }
+  ];
+  let lastErr = null;
+  for (const c of tries) {
+    try { stream = await navigator.mediaDevices.getUserMedia(c); break; }
+    catch (e) { lastErr = e; if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) throw e; }
+  }
+  if (!stream) throw lastErr || new Error('camera');
   video.srcObject = stream;
+  stream.getVideoTracks().forEach(t => {
+    t.onended = () => { if (running) { running = false; fail('Camera bị ngắt giữa chừng. Hãy bấm Thử lại.'); } };
+    t.onmute = () => setHint('📷 Camera đang tạm dừng…');
+    t.onunmute = () => { lastHint = ''; };
+  });
   await video.play();
+  await waitVideo(6000);
 }
 function loadScript(src) {
   return new Promise((res, rej) => {
@@ -1005,10 +1116,10 @@ async function start() {
   state = 'boot';
   say('Gương đang thức tỉnh…');
   try { await openCamera(); }
-  catch (e) { return camError(e); }
+  catch (e) { stopCamera(); return camError(e); }
   try { await loadModel(); }
   catch (e) { console.error(e); return fail('Gương chưa thức dậy được — có thể mạng đang chập chờn. Hãy kiểm tra kết nối rồi thử lại. [' + ((e && e.message) || e) + ']'); }
-  state = 'scan'; running = true; buf = []; qbuf = []; lumaBuf = []; goodFrames = 0;
+  state = 'scan'; running = true; buf = []; qbuf = []; lumaBuf = []; goodFrames = 0; missing = 0; lost = false; paused = false; smoothLm = null;
   say('Hãy nhìn thẳng vào gương, đừng cử động nhiều…');
   requestAnimationFrame(loop);
 }
@@ -1056,9 +1167,46 @@ function sampleLuma(lm) {                        // độ sáng trung bình vùn
 }
 const lumaNow = () => lumaBuf.length ? lumaBuf.slice().sort((a, b) => a - b)[lumaBuf.length >> 1] : NaN;
 function softHint(t) { if (spot.mode === 'off') setHint(t); }
+function smoothInto(lm) {                         // làm mượt chỉ để vẽ; số đo vẫn dùng landmark gốc
+  const a = 0.68;
+  if (!smoothLm || smoothLm.length !== lm.length) smoothLm = lm.map(p => ({ x: p.x, y: p.y, z: p.z }));
+  else for (let i = 0; i < lm.length; i++) { const q = smoothLm[i], p = lm[i]; q.x += (p.x - q.x) * a; q.y += (p.y - q.y) * a; q.z += (p.z - q.z) * a; }
+  return smoothLm;
+}
+function onFaceLost() {
+  buf = []; qbuf = []; lumaBuf = []; smoothLm = null;   // bỏ mẫu cũ, tránh luận theo mặt đã đi khỏi
+  if (state === 'boot' || state === 'error') return;
+  lost = true;
+  stopSpeaking();
+  if (state === 'thinking' || (!readDone && activeParas)) {
+    paused = true;
+    spotSaved = { mode: spot.mode, key: spot.key };
+    setSpot('off');
+    setHint('👀 Gương mất dấu ngươi… quay lại đi, ta sẽ luận tiếp');
+  }
+}
+function onFaceBack() {
+  lost = false; lastHint = '';
+  if (paused) {
+    paused = false;
+    if (spotSaved && spotSaved.mode === 'focus') setSpot('focus', spotSaved.key);
+    spotSaved = null;
+    setHint('✨ Ta thấy ngươi rồi — luận tiếp nhé');
+    if (!readDone && activeParas) { const r = remainingSpeech(); if (r) speak(r); }
+  } else if (state === 'ready') {
+    const g = 'Ta đã nhận lại ngươi… ngươi muốn biết điều gì?';
+    say(g); speak(g);
+  }
+}
 function handleLandmarks(lm) {
-  curLm = lm;
-  if (!lm) { goodFrames = 0; if (state === 'scan' || state === 'ready' || state === 'answered') softHint('👀 Đưa mặt vào giữa gương nhé'); return; }
+  if (!lm) {
+    goodFrames = 0; missing++;
+    if (missing === 10) onFaceLost();
+    if (missing >= 10) curLm = null;
+    if (state === 'scan' || state === 'ready' || state === 'answered' || state === 'thinking') softHint('👀 Đưa mặt vào giữa gương nhé');
+    return;
+  }
+  missing = 0; curLm = smoothInto(lm);
 
   const r = computeFeatures(lm, video.videoWidth, video.videoHeight);
   if (r.ok) {
@@ -1082,6 +1230,7 @@ function handleLandmarks(lm) {
       '\n---\n' + JSON.stringify(L) + '\nbuf ' + buf.length + ' good ' + goodFrames + extra;
   }
 
+  if (lost && goodFrames >= 15 && buf.length >= 8) onFaceBack();
   if (state === 'scan' && goodFrames >= 15 && buf.length >= 8) {
     state = 'ready';
     const g = 'Ngươi đã đến… Hãy nói đi, ngươi muốn biết điều gì?';
@@ -1112,6 +1261,7 @@ async function ask(raw) {
   }
   qIn.value = ''; qIn.blur();
   actions.classList.remove('show');
+  paused = false; activeParas = null; readDone = true;
   const det = detectTopic(q);
 
   if (det.flag === 'crisis') {
@@ -1125,6 +1275,7 @@ async function ask(raw) {
     typeParas([{ text: m }]); speak(m); return;
   }
 
+  const med = median(buf), A = assess(med, spread(buf), median(qbuf), lumaNow());   // chốt số đo ngay lúc hỏi
   snapshot = takeSnapshot();
   state = 'thinking';
   mirrorEl.classList.add('thinking', 'ripple');
@@ -1133,13 +1284,14 @@ async function ask(raw) {
   await sleep(3800 + Math.random() * 800);
   mirrorEl.classList.remove('thinking', 'ripple');
 
-  const med = median(buf), A = assess(med, spread(buf), median(qbuf), lumaNow());
-  const reading = buildReading(A.L, det.topic, todayStr(), med, nextSalt(), A);
+  const reading = buildReading(A.L, det.topic, todayStr(), med, nextSalt(), A, det);
   lastReading = reading;
   state = 'answered';
-  speak((reading.speech || '').replace(/[•🪞✨⭐]/g, ''));
-  await typeParas(reading.paras);
-  actions.classList.add('show');
+  activeParas = reading.paras; readProg = { i: 0, c: 0 }; readDone = false;
+  if (!paused) speak((reading.speech || '').replace(/[•🪞✨⭐]/g, ''));   // đang mất mặt thì chờ, nhận lại mặt mới đọc
+  const tok0 = typingToken + 1;
+  await typeParas(reading.paras, true);
+  if (typingToken === tok0) { readDone = true; activeParas = null; actions.classList.add('show'); }
 }
 
 $('#send').onclick = () => ask(qIn.value);
@@ -1260,24 +1412,26 @@ function sizeSparkles() {
 }
 window.addEventListener('resize', sizeSparkles);
 /* ---------- luồng sáng soi chiếu khuôn mặt ---------- */
-const spot = { mode: 'off', key: 'face', cx: 0, cy: 0, r: 0, a: 0 };
+const spot = { mode: 'off', key: 'face', a: 0 };
 let curLm = null;
-const REGION = {            // pts: landmark làm tâm, r: bán kính theo bề ngang mặt
-  eyes:    { pts: [33, 263, 133, 362], r: 0.46, label: 'đôi mắt' },
-  eyeTail: { pts: [33, 263],           r: 0.34, label: 'đuôi mắt (ngư vĩ)' },
-  browGap: { pts: [105, 159, 334, 386], r: 0.42, label: 'khoảng giữa mày và mắt (điền trạch)' },
-  glabella:{ pts: [9, 168, 107, 336],  r: 0.26, label: 'ấn đường (giữa hai chân mày)' },
-  spacing: { pts: [133, 362, 168],     r: 0.38, label: 'khoảng cách giữa hai mắt' },
-  brow:    { pts: [105, 334, 70, 300], r: 0.46, label: 'đôi mày' },
-  noseW:   { pts: [129, 358, 98, 327], r: 0.30, label: 'cánh mũi' },
-  noseL:   { pts: [168, 1, 2],         r: 0.32, label: 'sống mũi' },
-  mouth:   { pts: [61, 291, 0, 17],    r: 0.36, label: 'đôi môi' },
-  jaw:     { pts: [172, 397, 152, 148, 377], r: 0.50, label: 'đường hàm và cằm' },
-  thirdsU: { pts: [10, 9],             r: 0.46, label: 'vùng trán (thượng đình)' },
-  thirdsM: { pts: [168, 2],            r: 0.40, label: 'vùng mũi và gò má (trung đình)' },
-  thirdsL: { pts: [2, 152],            r: 0.46, label: 'vùng miệng và cằm (hạ đình)' },
-  face:    { pts: [10, 152, 234, 454], r: 0,    label: 'toàn bộ khuôn mặt' }
+const OVAL = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+const REGION = {            // groups: mỗi nhóm landmark → một vùng bao lồi; px,py: độ nở theo bề ngang mặt
+  eyes:    { groups: [[33,133,159,145,160,144],[362,263,386,374,385,380]], px: .05, py: .045, label: 'đôi mắt' },
+  eyeTail: { groups: [[33],[263]],                                         px: .075, py: .065, label: 'đuôi mắt (ngư vĩ)' },
+  browGap: { groups: [[46,53,52,65,55,33,133,159,145],[276,283,282,295,285,362,263,386,374]], px: .03, py: .03, label: 'khoảng giữa mày và mắt (điền trạch)' },
+  glabella:{ groups: [[9,168,107,336,55,285]],                             px: .04, py: .04, label: 'ấn đường (giữa hai chân mày)' },
+  spacing: { groups: [[133,362,168,6]],                                    px: .045, py: .05, label: 'khoảng cách giữa hai mắt' },
+  brow:    { groups: [[70,63,105,66,107,46,53,52,65,55],[300,293,334,296,336,276,283,282,295,285]], px: .035, py: .03, label: 'đôi mày' },
+  noseW:   { groups: [[129,358,98,327,48,278]],                            px: .04, py: .04, label: 'cánh mũi' },
+  noseL:   { groups: [[168,197,195,5,4,1]],                                px: .05, py: .04, label: 'sống mũi' },
+  mouth:   { groups: [[61,291,0,17,37,267,84,314]],                        px: .035, py: .04, label: 'đôi môi' },
+  jaw:     { groups: [[172,136,150,149,176,148,152,377,400,378,379,365,397]], px: .04, py: .04, label: 'đường hàm và cằm' },
+  thirdsU: { groups: [[10,21,251,9,54,284]],                               px: .05, py: .05, label: 'vùng trán (thượng đình)' },
+  thirdsM: { groups: [[168,2,116,345,205,425]],                            px: .05, py: .05, label: 'vùng mũi và gò má (trung đình)' },
+  thirdsL: { groups: [[2,152,61,291,172,397]],                             px: .04, py: .04, label: 'vùng miệng và cằm (hạ đình)' },
+  face:    { groups: [OVAL],                                               px: .03, py: .03, label: 'toàn bộ khuôn mặt' }
 };
+const NPOLY = 36;
 function setSpot(mode, key) {
   spot.mode = mode;
   if (key) spot.key = key;
@@ -1292,56 +1446,139 @@ function lmToCanvas(p, w, h) {          // landmark chuẩn hoá -> toạ độ 
   const fx = (p.x * vw - (vw - tw) / 2) / tw, fy = (p.y * vh - (vh - th) / 2) / th;
   return { x: (1 - fx) * w, y: fy * h };
 }
-function spotTarget(w, h) {
-  const lm = curLm;
-  if (!lm || !video.videoWidth) return { cx: w * 0.5, cy: h * 0.46, fr: w * 0.62, top: h * 0.2, bot: h * 0.8, reg: () => ({ cx: w * 0.5, cy: h * 0.46, r: w * 0.5 }) };
-  const pt = i => lmToCanvas(lm[i], w, h);
-  const fw = Math.abs(pt(234).x - pt(454).x), top = pt(10).y, bot = pt(152).y;
-  const center = pts => { let x = 0, y = 0; pts.forEach(i => { const q = pt(i); x += q.x; y += q.y; }); return { cx: x / pts.length, cy: y / pts.length }; };
-  const reg = key => {
-    const g = REGION[key] || REGION.face, c = center(g.pts);
-    c.r = g.r ? fw * g.r : Math.max(fw, bot - top) * 0.62;
-    return c;
-  };
-  const f = reg('face');
-  return { cx: f.cx, cy: f.cy, fr: f.r, top, bot, reg };
+function convexHull(pts) {
+  const p = pts.slice().sort((a, b) => a.x - b.x || a.y - b.y);
+  if (p.length < 3) return p;
+  const cr = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const lo = []; for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  const up = []; for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  lo.pop(); up.pop(); return lo.concat(up);
 }
+function resampleClosed(poly, n) {      // n điểm cách đều theo chu vi, bắt đầu từ điểm cao nhất → các vùng nội suy mượt
+  if (poly.length < 3) return null;
+  let a = 0; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length]; a += p.x * q.y - q.x * p.y; }
+  const P = a < 0 ? poly.slice().reverse() : poly.slice();
+  let st = 0; for (let i = 1; i < P.length; i++) if (P[i].y < P[st].y || (P[i].y === P[st].y && P[i].x < P[st].x)) st = i;
+  const Q = P.slice(st).concat(P.slice(0, st));
+  const len = [0]; for (let i = 0; i < Q.length; i++) { const p = Q[i], q = Q[(i + 1) % Q.length]; len.push(len[i] + Math.hypot(q.x - p.x, q.y - p.y)); }
+  const tot = len[len.length - 1]; if (!(tot > 0)) return null;
+  const out = []; let j = 0;
+  for (let k = 0; k < n; k++) {
+    const d = tot * k / n;
+    while (j < Q.length - 1 && len[j + 1] < d) j++;
+    const p = Q[j], q = Q[(j + 1) % Q.length], seg = len[j + 1] - len[j] || 1, u = (d - len[j]) / seg;
+    out.push({ x: p.x + (q.x - p.x) * u, y: p.y + (q.y - p.y) * u });
+  }
+  return out;
+}
+function faceGeom(w, h) {
+  const lm = curLm; if (!lm || !video.videoWidth) return null;
+  const pt = i => lmToCanvas(lm[i], w, h);
+  return { pt, fw: Math.abs(pt(234).x - pt(454).x), top: pt(10).y, bot: pt(152).y };
+}
+function regionPolys(key, w, h, G) {     // → mảng đa giác (mỗi cái NPOLY điểm) trên toạ độ canvas
+  const g = REGION[key] || REGION.face;
+  if (!G) {                               // chưa thấy mặt: vầng sáng elip giữa gương
+    const out = []; for (let k = 0; k < NPOLY; k++) { const t = k / NPOLY * 6.283 - 1.5708; out.push({ x: w * .5 + Math.cos(t) * w * .36, y: h * .46 + Math.sin(t) * h * .30 }); }
+    return [out];
+  }
+  const res = [];
+  for (const grp of g.groups) {
+    const pts = [];
+    for (const i of grp) {
+      const q = G.pt(i);
+      for (let k = 0; k < 8; k++) { const t = k / 8 * 6.283; pts.push({ x: q.x + Math.cos(t) * G.fw * g.px, y: q.y + Math.sin(t) * G.fw * g.py }); }
+    }
+    const rs = resampleClosed(convexHull(pts), NPOLY); if (rs) res.push(rs);
+  }
+  return res.length ? res : regionPolys('face', w, h, null);
+}
+const spotPolys = [];                    // đa giác đang hiển thị (nội suy dần tới đích)
+const flags = { spot: (() => { try { return localStorage.getItem('gt_spot') !== '0'; } catch (e) { return true; } })(), geo: false };
+function polyBox(p) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const q of p) { x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); } return { x0, y0, x1, y1 }; }
+function pathPoly(ctx, p) { ctx.moveTo(p[0].x, p[0].y); for (let i = 1; i < p.length; i++) ctx.lineTo(p[i].x, p[i].y); ctx.closePath(); }
+function syncToggles() {
+  $('#spotToggle').classList.toggle('off', !flags.spot);
+  $('#geometryToggle').classList.toggle('active', flags.geo);
+}
+$('#spotToggle').onclick = () => { flags.spot = !flags.spot; try { localStorage.setItem('gt_spot', flags.spot ? '1' : '0'); } catch (e) { } syncToggles(); };
+$('#geometryToggle').onclick = () => { flags.geo = !flags.geo; syncToggles(); };
+syncToggles();
 
 function drawSparkles(t) {
   requestAnimationFrame(drawSparkles);
   const w = sc.width, h = sc.height, dpr = window.devicePixelRatio || 1;
   sctx.clearRect(0, 0, w, h);
 
-  /* luồng sáng */
-  let ta = 0, tg = null, g = null;
-  if (spot.mode !== 'off') {
-    tg = spotTarget(w, h);
-    g = spot.mode === 'scan' ? { cx: tg.cx, cy: tg.cy, r: tg.fr } : tg.reg(spot.key);
-    ta = 1;
-    if (spot.a < 0.02) { spot.cx = g.cx; spot.cy = g.cy; spot.r = g.r; }   // vừa bật: hiện tại chỗ, không bay từ góc
-    spot.cx += (g.cx - spot.cx) * 0.045; spot.cy += (g.cy - spot.cy) * 0.045; spot.r += (g.r - spot.r) * 0.045;
+  /* luồng sáng: vùng sáng bám đúng hình dạng từng bộ phận */
+  const G = faceGeom(w, h);
+  const wantSpot = spot.mode !== 'off' && flags.spot;
+  let tgtPolys = null;
+  if (wantSpot) tgtPolys = regionPolys(spot.mode === 'scan' ? 'face' : spot.key, w, h, G);
+  if (tgtPolys) {
+    const wasOff = spot.a < 0.02 || !spotPolys.length;
+    if (wasOff) { spotPolys.length = 0; tgtPolys.forEach(p => spotPolys.push(p.map(q => ({ x: q.x, y: q.y })))); }
+    const n = Math.max(spotPolys.length, tgtPolys.length);
+    for (let j = 0; j < n; j++) {
+      let cur = spotPolys[j], tg = tgtPolys[j];
+      const cen = p => { let x = 0, y = 0; p.forEach(q => { x += q.x; y += q.y; }); return { x: x / p.length, y: y / p.length }; };
+      if (!tg) { const c = cen(cur); tg = cur.map(() => ({ x: c.x, y: c.y })); }          // nhóm thừa: thu về tâm
+      if (!cur) { const c = cen(tg); cur = tg.map(() => ({ x: c.x, y: c.y })); spotPolys[j] = cur; }   // nhóm mới: nở ra từ tâm
+      for (let k = 0; k < cur.length; k++) { cur[k].x += (tg[k].x - cur[k].x) * 0.06; cur[k].y += (tg[k].y - cur[k].y) * 0.06; }
+    }
+    while (spotPolys.length > tgtPolys.length) {                                          // bỏ nhóm thừa khi đã thu nhỏ
+      const bx = polyBox(spotPolys[spotPolys.length - 1]); if (bx.x1 - bx.x0 < 6) spotPolys.pop(); else break;
+    }
   }
-  spot.a += (ta - spot.a) * 0.12;
-  if (spot.a > 0.01) {
-    const a = spot.a;
-    const sx = spot.cx + Math.sin(t / 1100) * spot.r * 0.10, sy = spot.cy + Math.cos(t / 1400) * spot.r * 0.07;
+  spot.a += ((tgtPolys ? 1 : 0) - spot.a) * 0.12;
+  if (spot.a > 0.01 && spotPolys.length) {
+    const a = spot.a, fwp = G ? G.fw : w * .6, wob = fwp * 0.008;
+    const ox = Math.sin(t / 1100) * wob, oy = Math.cos(t / 1400) * wob;
     sctx.save();
-    sctx.fillStyle = 'rgba(6,3,22,' + (0.58 * a).toFixed(3) + ')';
+    sctx.fillStyle = 'rgba(6,3,22,' + (0.62 * a).toFixed(3) + ')';
     sctx.fillRect(0, 0, w, h);
-    sctx.globalCompositeOperation = 'destination-out';
-    const hole = sctx.createRadialGradient(sx, sy, spot.r * 0.4, sx, sy, spot.r);
-    hole.addColorStop(0, 'rgba(0,0,0,' + a.toFixed(3) + ')'); hole.addColorStop(1, 'rgba(0,0,0,0)');
-    sctx.fillStyle = hole; sctx.fillRect(0, 0, w, h);
+    sctx.translate(ox, oy);
+    sctx.globalCompositeOperation = 'destination-out';                                     // khoét vùng sáng, mép mềm
+    sctx.shadowColor = '#000'; sctx.shadowBlur = fwp * 0.07;
+    sctx.fillStyle = 'rgba(0,0,0,' + a.toFixed(3) + ')';
+    sctx.beginPath(); spotPolys.forEach(p => pathPoly(sctx, p)); sctx.fill();
+    sctx.shadowBlur = 0;
     sctx.globalCompositeOperation = 'lighter';
-    const glow = sctx.createRadialGradient(sx, sy, 0, sx, sy, spot.r);
-    glow.addColorStop(0, 'rgba(255,232,160,' + (0.26 * a).toFixed(3) + ')'); glow.addColorStop(1, 'rgba(255,232,160,0)');
-    sctx.fillStyle = glow; sctx.fillRect(0, 0, w, h);
-    if (spot.mode === 'scan' && tg) {                       // vạch sáng quét từ trán xuống cằm rồi quay lại
+    sctx.fillStyle = 'rgba(255,232,160,' + (0.10 * a).toFixed(3) + ')';
+    sctx.beginPath(); spotPolys.forEach(p => pathPoly(sctx, p)); sctx.fill();
+    sctx.strokeStyle = 'rgba(255,226,140,' + (0.7 * a).toFixed(3) + ')'; sctx.lineWidth = 1.6 * dpr;
+    sctx.shadowColor = 'rgba(255,215,120,.9)'; sctx.shadowBlur = 10 * dpr;
+    sctx.beginPath(); spotPolys.forEach(p => pathPoly(sctx, p)); sctx.stroke();
+    sctx.shadowBlur = 0;
+    if (spot.mode === 'scan' && G) {                         // vạch sáng quét từ trán xuống cằm, chỉ trong khuôn mặt
+      sctx.save(); sctx.beginPath(); spotPolys.forEach(p => pathPoly(sctx, p)); sctx.clip();
       const p = (t / 3400) % 2, k = p < 1 ? p : 2 - p;
-      const y = tg.top + (tg.bot - tg.top) * k, bh = h * 0.09;
+      const y = G.top + (G.bot - G.top) * k, bh = h * 0.07;
       const band = sctx.createLinearGradient(0, y - bh, 0, y + bh);
-      band.addColorStop(0, 'rgba(255,236,170,0)'); band.addColorStop(0.5, 'rgba(255,240,190,' + (0.9 * a).toFixed(3) + ')'); band.addColorStop(1, 'rgba(255,236,170,0)');
+      band.addColorStop(0, 'rgba(255,236,170,0)'); band.addColorStop(0.5, 'rgba(255,240,190,' + (0.85 * a).toFixed(3) + ')'); band.addColorStop(1, 'rgba(255,236,170,0)');
       sctx.fillStyle = band; sctx.fillRect(0, y - bh, w, bh * 2);
+      sctx.restore();
+    }
+    sctx.restore();
+  }
+  if (!tgtPolys && spot.a <= 0.01) spotPolys.length = 0;
+
+  /* 📐 lưới đo: điểm landmark + đường viền từng vùng (dùng để hiệu chỉnh) */
+  if (flags.geo && G && curLm) {
+    sctx.save();
+    sctx.fillStyle = 'rgba(120,255,235,.75)';
+    for (let i = 0; i < curLm.length; i++) { const q = G.pt(i); sctx.fillRect(q.x - dpr * .7, q.y - dpr * .7, dpr * 1.4, dpr * 1.4); }
+    sctx.lineWidth = dpr;
+    for (const key in REGION) {
+      if (key === 'face') continue;
+      const act = spot.mode === 'focus' && spot.key === key;
+      sctx.strokeStyle = act ? 'rgba(255,226,140,.95)' : 'rgba(255,255,255,.28)';
+      sctx.lineWidth = (act ? 2 : 1) * dpr;
+      regionPolys(key, w, h, G).forEach(p => { sctx.beginPath(); pathPoly(sctx, p); sctx.stroke(); });
+    }
+    if (spot.mode === 'focus') {
+      sctx.fillStyle = '#ffe9a8'; sctx.font = (12 * dpr) + 'px sans-serif'; sctx.textAlign = 'center';
+      sctx.fillText((REGION[spot.key] || REGION.face).label, w / 2, h - 10 * dpr);
     }
     sctx.restore();
   }
