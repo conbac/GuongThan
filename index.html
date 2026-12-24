@@ -1007,6 +1007,26 @@ document.getElementById('splash').addEventListener('click', endSplash);
 /* Thần Gương hiện mờ ảo, rõ dần; khi camera nhận ra mặt người chơi thì tan đi */
 const spiritEl = document.getElementById('spirit');
 const spirit = { on: false, gone: false, t0: 0, a: 0 };
+/* ---------- Gương AI (tùy chọn): dán địa chỉ máy chủ trung gian vào đây; để trống thì Gương dùng bản luận tích hợp ---------- */
+const AI_URL = 'https://script.google.com/macros/s/AKfycbwW69YwkL4JYi0M8yNfbGOL49Y4dtOqU0uuxDFraRJkciog2kLuMvG-cLML0aqE1Vc/exec';
+const chatHist = [];
+const CID = (() => { try { let c = localStorage.getItem('gt_cid'); if (!c) { c = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('gt_cid', c); } return c; } catch (e) { return 'anon'; } })();
+function aiFacts(L, A) {                 // hồ sơ nét mặt dạng chữ: chỉ nét đủ tin cậy, không gửi ảnh
+  const okK = k => A.conf[k] >= QC.confMin, out = [];
+  if (okK('shape') && OPEN[L.shape]) out.push('Dáng mặt: ' + OPEN[L.shape]);
+  for (const t of TRAITS) if (t.key !== 'shape' && okK(t.key) && t.lines[L[t.key]]) out.push(t.lines[L[t.key]]);
+  return out;
+}
+async function askAI(q, det, L, A) {
+  if (!AI_URL || !navigator.onLine) return null;
+  try {
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 9000);
+    const r = await fetch(AI_URL, { method: 'POST', body: JSON.stringify({ cid: CID, q: q || 'Gương hãy luận về ta', topic: det.topic, focus: det.focusPhrase || '', prediction: !!det.prediction, facts: aiFacts(L, A), hist: chatHist.slice(-3) }), signal: ctl.signal });
+    clearTimeout(to);
+    const j = await r.json();
+    return j && j.ok && Array.isArray(j.paras) && j.paras.length ? j.paras : null;
+  } catch (e) { return null; }
+}
 const GREET = 'Ta là Gương Thần đây. Hãy soi vào gương và nói ngươi muốn biết điều gì?';
 let spiritOK = true; { const im = new Image(); im.onerror = () => { spiritOK = false; }; im.src = 'spirit.jpg'; }
 function spiritShow() { if (!spiritOK) return; spirit.on = true; spirit.gone = false; spirit.t0 = performance.now(); spirit.a = 0; spiritEl.style.display = 'block'; spiritEl.style.opacity = 0; }
@@ -1077,7 +1097,7 @@ function nextSalt() {
 }
 /* ---------- giọng nói của gương ---------- */
 const TTS = 'speechSynthesis' in window;
-const VER = 'v8';
+const VER = 'v9';
 let viVoices = [], speakToken = 0, lastSpeech = '', tipShown = false;
 function loadVoices() { if (TTS) viVoices = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang) || /vi[eệ]t/i.test(v.name)); }
 if (TTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; } }
@@ -1379,15 +1399,23 @@ async function ask(raw) {
   }
 
   const med = median(buf), A = assess(med, spread(buf), median(qbuf), lumaNow());   // chốt số đo ngay lúc hỏi
+  let reading = buildReading(A.L, det.topic, todayStr(), med, nextSalt(), A, det);     // bản luận tích hợp: luôn có sẵn để dự phòng
+  const aiP = reading.lowQuality ? null : askAI(q, det, A.L, A);                       // song song với lúc "suy ngẫm"
   snapshot = takeSnapshot();
   state = 'thinking';
   mirrorEl.classList.add('thinking', 'ripple');
   typeParas([{ text: 'Gương đang suy ngẫm', dots: true }]);
   setSpot('scan');
   await sleep(3800 + Math.random() * 800);
+  const aiParas = aiP ? await aiP : null;
   mirrorEl.classList.remove('thinking', 'ripple');
-
-  const reading = buildReading(A.L, det.topic, todayStr(), med, nextSalt(), A, det);
+  if (aiParas) {
+    const noteP = reading.paras.find(p => p.cls === 'note');
+    const body = aiParas.map(p => ({ text: p.text, cls: 'trait', focus: p.focus }));
+    const sp = body.map(p => p.text).join(' ');
+    reading = Object.assign({}, reading, { paras: body.concat(noteP ? [noteP] : []), speech: sp, cardText: sp.length > 330 ? body[body.length - 1].text : sp, ai: true });
+    chatHist.push({ q: q || '', a: sp.slice(0, 200) }); if (chatHist.length > 6) chatHist.shift();
+  }
   lastReading = reading;
   state = 'answered';
   activeParas = reading.paras; readProg = { i: 0, c: 0 }; readDone = false;
