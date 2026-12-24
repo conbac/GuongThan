@@ -30,6 +30,24 @@ button{font-family:inherit;cursor:pointer}
   padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 14px)}
 .screen.active{display:flex}
 
+/* ---------- màn mở đầu: Gương Thần uy nghi ---------- */
+#splash{padding:0;justify-content:flex-end;align-items:center;position:relative;overflow:hidden;background:#05030f;transition:opacity .8s}
+#splash.out{opacity:0}
+#splash .sp-img{position:absolute;inset:0;background:#05030f url(splash.jpg) center 45%/cover no-repeat;animation:spzoom 5.2s ease-out forwards;opacity:0;animation-name:spzoom,spin;animation-duration:5.2s,1.6s;animation-fill-mode:forwards,forwards}
+@keyframes spzoom{from{transform:scale(1.0)}to{transform:scale(1.14)}}
+@keyframes spin{to{opacity:1}}
+#splash .sp-shade{position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 45%,rgba(0,0,0,0) 40%,rgba(3,2,12,.78) 100%),linear-gradient(180deg,rgba(3,2,12,.15) 55%,rgba(3,2,12,.92))}
+#splash .sp-text{position:relative;text-align:center;padding:0 20px calc(env(safe-area-inset-bottom) + 56px);opacity:0;animation:sptext 1.6s 1.1s forwards}
+#splash .sp-text h1{font-size:46px}
+#splash .sp-text p{margin:6px 0 0;color:#d9cfb6;font-size:17px;letter-spacing:1px}
+#splash .sp-skip{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 12px);z-index:2;color:#b9acd6;font-size:13px;background:none;border:0;opacity:.7}
+@keyframes sptext{to{opacity:1}}
+/* ---------- Thần Gương mờ ảo hiện trong gương ---------- */
+#spirit{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:1;display:none;
+  background:#0a0618 url(spirit.jpg) 50% 42%/cover no-repeat;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 48%,#000 45%,rgba(0,0,0,.35) 100%);mask-image:radial-gradient(ellipse at 50% 48%,#000 45%,rgba(0,0,0,.35) 100%);
+  animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.06)}}
 /* ---------- intro ---------- */
 #intro{justify-content:center;text-align:center;gap:14px}
 .logo{font-size:84px;filter:drop-shadow(0 0 24px rgba(240,207,122,.6));animation:float 4s ease-in-out infinite}
@@ -45,7 +63,7 @@ h1{margin:0;font-size:44px;letter-spacing:2px;background:linear-gradient(180deg,
 /* ---------- main ---------- */
 #main{gap:8px}
 .top{width:100%;max-width:460px;display:flex;align-items:center;justify-content:space-between}
-.top b{color:var(--gold);letter-spacing:1px;font-size:18px}
+.top b{color:var(--gold);letter-spacing:1px;font-size:17px;white-space:nowrap}
 .icon{background:rgba(255,255,255,.07);border:1px solid rgba(240,207,122,.25);color:var(--ink);border-radius:12px;
   width:40px;height:40px;font-size:18px}
 .icon.off{opacity:.38}
@@ -105,7 +123,13 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:satura
 <pre id="dbg"></pre>
 
 <!-- ============ MÀN GIỚI THIỆU ============ -->
-<section id="intro" class="screen active">
+<section id="splash" class="screen active">
+  <div class="sp-img"></div><div class="sp-shade"></div>
+  <button class="sp-skip" id="spSkip">Bỏ qua ›</button>
+  <div class="sp-text"><h1>Gương Thần</h1><p>Ngươi muốn biết điều gì?</p></div>
+</section>
+
+<section id="intro" class="screen">
   <div class="logo">🪞</div>
   <h1>Gương Thần</h1>
   <p class="sub">Soi mặt vào gương, hỏi điều ngươi muốn biết — gương sẽ luận bàn nhân tướng của ngươi theo hướng tích cực.</p>
@@ -118,7 +142,6 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:satura
 <!-- ============ MÀN GƯƠNG ============ -->
 <section id="main" class="screen">
   <div class="top">
-    <span style="width:132px"></span>
     <b>🪞 Gương Thần</b>
     <div style="display:flex;gap:6px">
       <button class="icon" id="spotToggle" title="Bật/tắt luồng sáng soi">🔦</button>
@@ -129,6 +152,7 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:satura
   <div class="mirror" id="mirror">
     <div class="glass">
       <video id="video" playsinline muted autoplay></video>
+      <div id="spirit"></div>
       <canvas id="sparkles"></canvas>
     </div>
   </div>
@@ -972,6 +996,28 @@ let smoothLm = null, missing = 0, lost = false, paused = false, spotSaved = null
 let activeParas = null, readProg = { i: 0, c: 0 }, readDone = true;
 async function gate(tok) { while (paused && tok === typingToken) await sleep(150); return tok === typingToken; }
 
+let splashDone = false;
+function endSplash() {
+  if (splashDone) return; splashDone = true;
+  const sp = document.getElementById('splash'); sp.classList.add('out');
+  setTimeout(() => { if (state === 'boot' && !running) showScreen('intro'); }, 700);
+}
+setTimeout(endSplash, 4200);
+document.getElementById('splash').addEventListener('click', endSplash);
+/* Thần Gương hiện mờ ảo, rõ dần; khi camera nhận ra mặt người chơi thì tan đi */
+const spiritEl = document.getElementById('spirit');
+const spirit = { on: false, gone: false, t0: 0, a: 0 };
+const GREET = 'Ta là Gương Thần đây. Hãy soi vào gương và nói ngươi muốn biết điều gì?';
+let spiritOK = true; { const im = new Image(); im.onerror = () => { spiritOK = false; }; im.src = 'spirit.jpg'; }
+function spiritShow() { if (!spiritOK) return; spirit.on = true; spirit.gone = false; spirit.t0 = performance.now(); spirit.a = 0; spiritEl.style.display = 'block'; spiritEl.style.opacity = 0; }
+function spiritTick(t) {
+  if (!spirit.on) return;
+  const k = Math.min(1, (t - spirit.t0) / 3400), e = k * k * (3 - 2 * k);
+  const target = spirit.gone ? 0 : 0.78 * e * (1 - 0.5 * Math.min(1, goodFrames / 15));
+  spirit.a += (target - spirit.a) * (spirit.gone ? 0.05 : 0.07);
+  spiritEl.style.opacity = spirit.a.toFixed(3);
+  if (spirit.gone && spirit.a < 0.01) { spirit.on = false; spiritEl.style.display = 'none'; }
+}
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   if (id === 'main') sizeSparkles();
@@ -1031,7 +1077,7 @@ function nextSalt() {
 }
 /* ---------- giọng nói của gương ---------- */
 const TTS = 'speechSynthesis' in window;
-const VER = 'v7';
+const VER = 'v8';
 let viVoices = [], speakToken = 0, lastSpeech = '', tipShown = false;
 function loadVoices() { if (TTS) viVoices = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang) || /vi[eệ]t/i.test(v.name)); }
 if (TTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; } }
@@ -1171,13 +1217,13 @@ async function start() {
   showScreen('main');
   retryBtn.classList.remove('show');
   state = 'boot';
-  say('Gương đang thức tỉnh…');
+  spiritShow(); say(GREET); speak(GREET);
   try { await openCamera(); }
   catch (e) { stopCamera(); return camError(e); }
   try { await loadModel(); }
   catch (e) { console.error(e); return fail('Gương chưa thức dậy được — có thể mạng đang chập chờn. Hãy kiểm tra kết nối rồi thử lại. [' + ((e && e.message) || e) + ']'); }
   state = 'scan'; running = true; buf = []; qbuf = []; lumaBuf = []; goodFrames = 0; missing = 0; lost = false; paused = false; smoothLm = null;
-  say('Hãy nhìn thẳng vào gương, đừng cử động nhiều…');
+  setHint('👀 Nhìn thẳng vào gương, đừng cử động nhiều…');
   requestAnimationFrame(loop);
 }
 function fail(msg) {
@@ -1289,8 +1335,8 @@ function handleLandmarks(lm) {
 
   if (lost && goodFrames >= 15 && buf.length >= 8) onFaceBack();
   if (state === 'scan' && goodFrames >= 15 && buf.length >= 8) {
-    state = 'ready';
-    const g = 'Ngươi đã đến… Hãy nói đi, ngươi muốn biết điều gì?';
+    state = 'ready'; spirit.gone = true;
+    const g = 'Ta thấy ngươi rồi. Hãy nói đi, ngươi muốn biết điều gì?';
     say(g); speak(g);
   }
 }
@@ -1564,6 +1610,7 @@ syncToggles();
 
 function drawSparkles(t) {
   requestAnimationFrame(drawSparkles);
+  spiritTick(t);
   const w = sc.width, h = sc.height, dpr = window.devicePixelRatio || 1;
   sctx.clearRect(0, 0, w, h);
 
