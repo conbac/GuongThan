@@ -859,7 +859,6 @@ function buildReading(L, topic, dateStr, f, salt, A, det) {
     if (cs.length) paras.push({ text: '🌑 Cần để ý — ' + cs.join('; ') + '.', cls: 'trait', focus: fk(ks[0]) });
     const as = ks.map(act).filter(Boolean);
     if (as.length) paras.push({ text: '🌱 Cải vận — ' + as.join(' '), cls: 'trait', focus: fk(ks[0]) });
-    paras.push({ text: '🪞 ' + closing, cls: 'close', focus: 'face' });
     paras.push({ text: note, cls: 'note' });
     const sp = paras.filter(p => p.cls !== 'note').map(p => p.text).join(' ');
     return { paras, topic, name, closing, cardText: sp.length > 330 ? closing : sp, speech: sp, good, bad };
@@ -922,14 +921,12 @@ function buildReading(L, topic, dateStr, f, salt, A, det) {
   const ak = hk2.map(k => k === 'shape' ? ACT.shape[L.shape] : act(k)).filter(Boolean).slice(0, 3);
   if (ak.length) paras.push({ text: '🌱 ' + pick(TIER_OPEN.cai) + ak.map((a, i) => (i + 1) + ') ' + a.replace(/\.$/, '') + '.').join(' '), cls: 'trait', focus: 'face' });
 
-  paras.push({ text: '🪞 ' + closing, cls: 'close', focus: 'face' });
-  paras.push({ text: '✨ ' + lesson, cls: 'close', focus: 'face' });
   paras.push({ text: note, cls: 'note' });
 
   const body = paras.filter(p => p.cls !== 'note');
   const sp = body.map(p => p.text.trim()).join(' ');
   const card = (paras.find(p => p.text.startsWith('🔮')) || {}).text || '';
-  return { paras, topic, name, closing, cardText: card && card.length <= 330 ? card.replace(/^🔮\s*/, '') : closing, speech: sp, good, bad };
+  return { paras, topic, name, closing, cardText: card && card.length <= 330 ? card.replace(/^🔮\s*/, '') : (body.length ? body[body.length - 1].text.slice(0, 330) : closing), speech: sp, good, bad };
 }
 
 /* ---------- hiểu câu hỏi ---------- */
@@ -1116,7 +1113,7 @@ function nextSalt() {
 }
 /* ---------- giọng nói của gương ---------- */
 const TTS = 'speechSynthesis' in window;
-const VER = 'v12';
+const VER = 'v13';
 let viVoices = [], speakToken = 0, lastSpeech = '', tipShown = false;
 function loadVoices() { if (TTS) viVoices = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang) || /vi[eệ]t/i.test(v.name)); }
 if (TTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; } }
