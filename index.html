@@ -1049,7 +1049,8 @@ function spiritShow() { if (!spiritOK) return; spirit.on = true; spirit.gone = f
 function spiritTick(t) {
   if (!spirit.on) return;
   const k = Math.min(1, (t - spirit.t0) / 3400), e = k * k * (3 - 2 * k);
-  const target = spirit.gone ? 0 : 0.78 * e * (1 - 0.5 * Math.min(1, goodFrames / 15));
+  const late = (t - spirit.t0) > 7000 ? 0.45 : 1;                 // chờ lâu thì mờ hẳn để người chơi thấy mình trong gương
+  const target = spirit.gone ? 0 : 0.5 * e * late * (1 - 0.7 * Math.min(1, goodFrames / 6));
   spirit.a += (target - spirit.a) * (spirit.gone ? 0.05 : 0.07);
   spiritEl.style.opacity = spirit.a.toFixed(3);
   if (spirit.gone && spirit.a < 0.01) { spirit.on = false; spiritEl.style.display = 'none'; }
@@ -1113,7 +1114,7 @@ function nextSalt() {
 }
 /* ---------- giọng nói của gương ---------- */
 const TTS = 'speechSynthesis' in window;
-const VER = 'v13';
+const VER = 'v14';
 let viVoices = [], speakToken = 0, lastSpeech = '', tipShown = false;
 function loadVoices() { if (TTS) viVoices = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang) || /vi[eệ]t/i.test(v.name)); }
 if (TTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; } }
@@ -1296,8 +1297,10 @@ async function start() {
   retryBtn.classList.remove('show');
   state = 'boot';
   spiritShow(); say(GREET); speak(GREET);
+  setHint('📷 Gương xin phép mở camera… hãy bấm Cho phép');
   try { await openCamera(); }
   catch (e) { stopCamera(); return camError(e); }
+  setHint('✨ Gương đang thức tỉnh… (lần đầu có thể mất vài chục giây)');
   try { await loadModel(); }
   catch (e) { console.error(e); return fail('Gương chưa thức dậy được — có thể mạng đang chập chờn. Hãy kiểm tra kết nối rồi thử lại. [' + ((e && e.message) || e) + ']'); }
   state = 'scan'; running = true; buf = []; qbuf = []; lumaBuf = []; goodFrames = 0; missing = 0; lost = false; paused = false; smoothLm = null;
