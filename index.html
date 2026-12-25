@@ -653,7 +653,7 @@ COMBOS.push(
 /* ===================================================================
    ĐÁNH GIÁ ĐỘ TIN CẬY — chỉ luận những nét camera nhìn đủ rõ
    =================================================================== */
-const QC = { confMin: 0.5, minKeys: 4, lightLo: 40, lightFull: 80, lightHi: 215, lightMax: 245, yawFree: 0.12, yawZero: 0.40, pitchFree: 0.30, pitchZero: 0.60 };
+const QC = { confMin: 0.35, minKeys: 2, lightLo: 25, lightFull: 60, lightHi: 225, lightMax: 250, yawFree: 0.18, yawZero: 0.55, pitchFree: 0.40, pitchZero: 0.75 };
 /* dung sai nhiễu (đơn vị của từng chỉ số): nét nào nằm trong dung sai quanh ranh giới thì không đủ chắc */
 const TOL = { faceRatio: .03, jawRatio: .02, foreheadVsJaw: .04, tU: .012, tM: .012, tL: .012, eyeSpacing: .04, eyeOpen: .02, eyeSlant: .015,
   browGap: .06, browSlope: .03, browArch: .015, browOver: .04, glabella: .06, noseW: .01, noseL: .008, mouthW: .012, lip: .03, lift: .006 };
@@ -1116,7 +1116,7 @@ function nextSalt() {
 }
 /* ---------- giọng nói của gương ---------- */
 const TTS = 'speechSynthesis' in window;
-const VER = 'v11';
+const VER = 'v12';
 let viVoices = [], speakToken = 0, lastSpeech = '', tipShown = false;
 function loadVoices() { if (TTS) viVoices = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang) || /vi[eệ]t/i.test(v.name)); }
 if (TTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; } }
@@ -1127,18 +1127,20 @@ const VOICE_PRESETS = {
 };
 let voiceKey = (() => { try { return localStorage.getItem('gt_voice') || 'warm'; } catch (e) { return 'warm'; } })();
 if (!VOICE_PRESETS[voiceKey]) voiceKey = 'warm';
-function pickVoice() {                           // chấm điểm: ưu tiên giọng nam, giọng chất lượng cao (Google/Neural), tránh giọng nữ
+function voiceList() { return viVoices.slice().sort((a, b) => voiceScore(b) - voiceScore(a)); }
+function voiceScore(v) {                         // chấm điểm giọng: ưu tiên giọng nam, giọng cài sẵn, tránh giọng nữ
   const id = v => v.name + ' ' + v.voiceURI;
   const score = v => {
     const n = id(v); let sc = 0;
     if (/female|nữ|-vif-/i.test(n)) sc -= 5;
     if (/male|nam\b|-vi[dce]-|\bvid\b|\bvic\b/i.test(n) && !/female/i.test(n)) sc += 5;
-    if (/neural|natural|google|online|enhanced|premium/i.test(n)) sc += 3;
-    if (v.localService === false) sc += 1;
+    if (v.localService !== false) sc += 4;                     // giọng cài sẵn trên máy: ổn định, không cần mạng
+    if (/neural|natural|enhanced|premium/i.test(n)) sc += 1;
     return sc;
   };
-  return viVoices.slice().sort((a, b) => score(b) - score(a))[0];
+  return score(v);
 }
+function pickVoice() { return voiceList()[0]; }
 function cleanSpeech(t) {                        // bỏ ký hiệu, biểu tượng làm giọng đọc vấp, rè hoặc đọc sai
   return String(t).replace(/\[[^\]]*\]/g, ' ').replace(/[\p{Extended_Pictographic}\uFE0F•·]/gu, ' ')
     .replace(/[“”"«»]/g, '').replace(/\s*[—–]\s*/g, ', ').replace(/(\d+)\s*%/g, '$1 phần trăm')
@@ -1182,15 +1184,27 @@ async function speak(text, force) {
   }
   const parts = chunkText(cleanSpeech(text));
   const vp = VOICE_PRESETS[voiceKey];
-  parts.forEach((p, i) => {
-    const u = new SpeechSynthesisUtterance(p);
-    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'vi-VN';
-    u.rate = vp.rate; u.pitch = vp.pitch; u.volume = 1;
-    if (i === 0) u.onstart = () => mirrorEl.classList.add('speaking');
-    u.onerror = e => { if (e.error && e.error !== 'canceled' && e.error !== 'interrupted') toast('Giọng đọc báo lỗi: ' + e.error + ' (' + VER + ')', 9000); };
-    if (i === parts.length - 1) { u.onend = u.onerror = () => { if (tok === speakToken) mirrorEl.classList.remove('speaking'); }; }
-    speechSynthesis.speak(u);
-  });
+  const cands = voiceList(); if (!cands.length) cands.push(null);
+  const tryVoice = (ci) => {                       // giọng đầu im hoặc lỗi → tự thử giọng kế tiếp, cuối cùng là giọng mặc định của máy
+    if (tok !== speakToken) return;
+    const voice = cands[ci] || null;
+    speechSynthesis.cancel();
+    let started = false, failed = false;
+    const next = () => { if (failed || tok !== speakToken) return; failed = true; if (ci + 1 < cands.length) tryVoice(ci + 1); else if (voice) { cands.length = ci + 1; cands.push(null); tryVoice(ci + 1); } };
+    const wd = setTimeout(() => { if (!started) next(); }, 4000);
+    parts.forEach((p, i) => {
+      const u = new SpeechSynthesisUtterance(p);
+      if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'vi-VN';
+      u.rate = vp.rate; u.pitch = vp.pitch; u.volume = 1;
+      if (i === 0) u.onstart = () => { started = true; clearTimeout(wd); mirrorEl.classList.add('speaking'); };
+      u.onerror = e => {
+        if (e.error && e.error !== 'canceled' && e.error !== 'interrupted') { if (!started) { clearTimeout(wd); next(); } else toast('Giọng đọc báo lỗi: ' + e.error + ' (' + VER + ')', 9000); }
+      };
+      if (i === parts.length - 1) { const old = u.onerror; u.onend = () => { if (tok === speakToken) mirrorEl.classList.remove('speaking'); }; u.onerror = e => { old(e); if (tok === speakToken) mirrorEl.classList.remove('speaking'); }; }
+      speechSynthesis.speak(u);
+    });
+  };
+  tryVoice(0);
 }
 function stopSpeaking() { speakToken++; if (TTS) speechSynthesis.cancel(); mirrorEl.classList.remove('speaking'); }
 function primeSpeech() {                         // mở khoá âm thanh bằng một cú chạm của người dùng
@@ -1425,7 +1439,7 @@ function takeSnapshot() {
 async function ask(raw) {
   const q = (raw || '').trim();
   if (state === 'boot' || state === 'thinking' || state === 'error') return;
-  if (buf.length < 8) {
+  if (buf.length < 4) {
     const m = 'Gương chưa nhìn rõ mặt ngươi… Hãy nhìn thẳng vào gương rồi hỏi lại nhé.';
     say(m); return;
   }
