@@ -136,7 +136,8 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:satura
   <button class="big" id="start">✨ Soi gương</button>
   <p class="fine">Khuôn mặt chỉ được xử lý ngay trên máy của bạn, không tải ảnh lên đâu cả.<br>
   Nội dung chỉ mang tính giải trí, không phải dự đoán khoa học.<br>
-  Nếu dùng mic, trình duyệt có thể gửi giọng nói tới máy chủ nhận dạng của hãng trình duyệt.</p>
+  Nếu dùng mic, trình duyệt có thể gửi giọng nói tới máy chủ nhận dạng của hãng trình duyệt.<br>
+  Câu hỏi và mô tả nét mặt bằng chữ (không có ảnh) được gửi tới dịch vụ AI để Gương soạn lời luận. Nếu ngươi bấm 👍 hoặc 👎, câu hỏi và lời gương sẽ được lưu để cải thiện ứng dụng.</p>
 </section>
 
 <!-- ============ MÀN GƯƠNG ============ -->
@@ -163,6 +164,11 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:satura
     <button class="ghost" id="replayBtn">🔊 Nghe lại</button>
     <button class="ghost" id="cardBtn">📜 Tạo thẻ chia sẻ</button>
     <button class="ghost" id="againBtn">🔁 Hỏi tiếp</button>
+  </div>
+  <div id="fb" style="display:none;gap:8px;width:100%;max-width:460px;align-items:center;justify-content:center;color:var(--muted);font-size:13.5px">
+    <span id="fbLabel">Lời gương có hay không?</span>
+    <button class="ghost" id="fbUp" style="flex:none;padding:8px 14px">👍 Hay</button>
+    <button class="ghost" id="fbDown" style="flex:none;padding:8px 14px">👎 Chưa hay</button>
   </div>
   <div class="chips" id="chips">
     <button class="chip" data-q="Tình duyên của ta thế nào?">❤️ Tình duyên</button>
@@ -1027,6 +1033,18 @@ async function askAI(q, det, L, A) {
     return j && j.ok && Array.isArray(j.paras) && j.paras.length ? j.paras : null;
   } catch (e) { return null; }
 }
+/* phản hồi 👍/👎: gửi câu hỏi và lời gương về bảng Google Sheet của chủ ứng dụng để cải thiện (chỉ khi người chơi bấm) */
+const fbEl = document.getElementById('fb');
+let fbCtx = null;
+function fbShow(ctx) { fbCtx = AI_URL ? ctx : null; fbEl.style.display = fbCtx ? 'flex' : 'none'; document.getElementById('fbLabel').textContent = 'Lời gương có hay không?'; document.getElementById('fbUp').style.display = document.getElementById('fbDown').style.display = ''; }
+function fbSend(r) {
+  if (!fbCtx) return; const c = fbCtx; fbCtx = null;
+  document.getElementById('fbUp').style.display = document.getElementById('fbDown').style.display = 'none';
+  document.getElementById('fbLabel').textContent = r > 0 ? 'Cảm ơn ngươi 🙏' : 'Ta sẽ học thêm. Cảm ơn ngươi 🙏';
+  try { fetch(AI_URL, { method: 'POST', body: JSON.stringify({ type: 'feedback', cid: CID, rating: r, q: c.q, topic: c.topic, ai: c.ai, text: c.text }), keepalive: true }); } catch (e) { }
+}
+document.getElementById('fbUp').onclick = () => fbSend(1);
+document.getElementById('fbDown').onclick = () => fbSend(-1);
 const GREET = 'Ta là Gương Thần đây. Hãy soi vào gương và nói ngươi muốn biết điều gì?';
 let spiritOK = true; { const im = new Image(); im.onerror = () => { spiritOK = false; }; im.src = 'spirit.jpg'; }
 function spiritShow() { if (!spiritOK) return; spirit.on = true; spirit.gone = false; spirit.t0 = performance.now(); spirit.a = 0; spiritEl.style.display = 'block'; spiritEl.style.opacity = 0; }
@@ -1097,7 +1115,7 @@ function nextSalt() {
 }
 /* ---------- giọng nói của gương ---------- */
 const TTS = 'speechSynthesis' in window;
-const VER = 'v9';
+const VER = 'v10';
 let viVoices = [], speakToken = 0, lastSpeech = '', tipShown = false;
 function loadVoices() { if (TTS) viVoices = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang) || /vi[eệ]t/i.test(v.name)); }
 if (TTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; } }
@@ -1383,7 +1401,7 @@ async function ask(raw) {
     say(m); return;
   }
   qIn.value = ''; qIn.blur();
-  actions.classList.remove('show');
+  actions.classList.remove('show'); fbEl.style.display = 'none'; fbCtx = null;
   paused = false; activeParas = null; readDone = true;
   const det = detectTopic(q);
 
@@ -1422,13 +1440,13 @@ async function ask(raw) {
   if (!paused) speak((reading.speech || '').replace(/[•🪞✨⭐]/g, ''));   // đang mất mặt thì chờ, nhận lại mặt mới đọc
   const tok0 = typingToken + 1;
   await typeParas(reading.paras, true);
-  if (typingToken === tok0) { readDone = true; activeParas = null; actions.classList.add('show'); }
+  if (typingToken === tok0) { readDone = true; activeParas = null; actions.classList.add('show'); fbShow({ q: q || '', topic: det.topic, ai: !!reading.ai, text: (reading.speech || '').slice(0, 700) }); }
 }
 
 $('#send').onclick = () => ask(qIn.value);
 qIn.addEventListener('keydown', e => { if (e.key === 'Enter') ask(qIn.value); });
 document.querySelectorAll('.chip').forEach(c => c.onclick = () => ask(c.dataset.q));
-$('#againBtn').onclick = () => { actions.classList.remove('show'); qIn.focus(); };
+$('#againBtn').onclick = () => { actions.classList.remove('show'); fbEl.style.display = 'none'; qIn.focus(); };
 
 /* ---------- mic ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
