@@ -8,12 +8,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Gương Thần</title>
 <meta property="og:type" content="website">
-<meta property="og:title" content="Gương Thần – Gương biết xem tướng">
-<meta property="og:description" content="Soi gương, hỏi điều ngươi muốn biết, nhận lời luận nhân tướng theo hướng tích cực. Miễn phí, chỉ để giải trí.">
+<meta property="og:title" content="Gương Thần – Khám phá điều ẩn sau diện mạo">
+<meta property="og:description" content="Soi gương, hỏi điều ngươi muốn biết và nhận lời luận nhân tướng.">
 <meta property="og:image" content="https://conbac.github.io/GuongThan/cover.png">
 <meta property="og:url" content="https://conbac.github.io/GuongThan/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Gương Thần: ứng dụng giải trí xem tướng theo hướng tích cực, miễn phí.">
+<meta name="description" content="Gương Thần: ứng dụng giải trí xem tướng.">
 
 <style>
 #toast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:50;padding:12px 14px;border-radius:14px;background:rgba(20,14,50,.95);border:1px solid rgba(240,207,122,.5);color:#f6efe0;font-size:14px;line-height:1.45;opacity:0;pointer-events:none;transition:opacity .3s}
@@ -117,6 +117,7 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:satura
 .sheet{display:flex;flex-direction:column;gap:12px;align-items:center;max-height:100%}
 .sheet img{max-width:100%;max-height:72vh;border-radius:14px;box-shadow:0 10px 50px rgba(0,0,0,.6)}
 .sheet .btns{display:flex;gap:8px;width:100%;max-width:420px}
+.sheet .btns .ghost,#faceBtn{padding:11px 10px}
 </style>
 </head>
 <body>
@@ -132,10 +133,10 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:satura
 <section id="intro" class="screen">
   <div class="logo">🪞</div>
   <h1>Gương Thần</h1>
-  <p class="sub">Soi mặt vào gương, hỏi điều ngươi muốn biết — gương sẽ luận bàn nhân tướng của ngươi theo hướng tích cực.</p>
+  <p class="sub">Soi mặt vào gương, hỏi điều ngươi muốn biết — gương sẽ luận bàn nhân tướng của ngươi.</p>
   <button class="big" id="start">✨ Soi gương</button>
   <p class="fine">Khuôn mặt chỉ được xử lý ngay trên máy của bạn, không tải ảnh lên đâu cả.<br>
-  Nội dung chỉ mang tính giải trí, không phải dự đoán khoa học.<br>
+  Nội dung dựa theo kiến thức Nhân tướng học và mang tính giải trí.<br>
   Nếu dùng mic, trình duyệt có thể gửi giọng nói tới máy chủ nhận dạng của hãng trình duyệt.<br>
   Câu hỏi và mô tả nét mặt bằng chữ (không có ảnh) được gửi tới dịch vụ AI để Gương soạn lời luận. Nếu ngươi bấm 👍 hoặc 👎, câu hỏi và lời gương sẽ được lưu để cải thiện ứng dụng.</p>
 </section>
@@ -163,7 +164,7 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:satura
   <div id="actions">
     <button class="ghost" id="replayBtn">🔊 Nghe lại</button>
     <button class="ghost" id="voiceBtn">🎚️ Giọng</button>
-    <button class="ghost" id="cardBtn">📜 Tạo thẻ chia sẻ</button>
+    <button class="ghost" id="cardBtn">📤 Chia sẻ ảnh</button>
     <button class="ghost" id="againBtn">🔁 Hỏi tiếp</button>
   </div>
   <div id="fb" style="display:none;gap:8px;width:100%;max-width:460px;align-items:center;justify-content:center;color:var(--muted);font-size:13.5px">
@@ -190,10 +191,12 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:satura
   <div class="sheet">
     <img id="cardImg" alt="Thẻ Gương Thần">
     <div class="btns">
-      <button class="ghost" id="shareBtn">📤 Chia sẻ</button>
-      <button class="ghost" id="dlBtn">⬇️ Lưu ảnh</button>
+      <button class="ghost" id="shareBtn" style="flex:2">📤 Chia sẻ</button>
+      <button class="ghost" id="dlBtn">⬇️ Lưu</button>
       <button class="ghost" id="closeBtn">Đóng</button>
     </div>
+    <button class="ghost" id="faceBtn" style="max-width:420px;width:100%">🙈 Ẩn mặt trên thẻ</button>
+    <div id="shareNote" style="color:var(--muted);font-size:13px;min-height:18px;text-align:center"></div>
   </div>
 </div>
 
@@ -1077,24 +1080,29 @@ async function typeParas(paras, track) {
     if (p.focus) {
       const changed = !(spot.mode === 'focus' && spot.key === p.focus);
       setSpot('focus', p.focus);
-      if (changed && !skipTyping) { await sleep(1000); if (!(await gate(tok))) return; }
+      if (changed && !skipTyping) { await sleep(350); if (!(await gate(tok))) return; }
     }
     const t = p.text;
     if (p.dots) { el.textContent = t; el.classList.add('dots'); continue; }
-    for (let i = 0; i < t.length; i += 3) {
+    // chạy chữ theo thời gian thực (không phụ thuộc nhịp vòng lặp): máy bận nhận diện mặt cũng không làm chữ trễ
+    const CPS = 85; let shown = 0, base = 0, t0 = performance.now();
+    while (shown < t.length) {
       if (tok !== typingToken) return;
-      if (paused && !(await gate(tok))) return;
-      if (skipTyping) { el.textContent = t; break; }
-      el.textContent = t.slice(0, i + 3);
-      if (track) readProg.c = Math.min(t.length, i + 3);
-      bubble.scrollTop = bubble.scrollHeight;
-      await sleep(20);
+      if (paused) { if (!(await gate(tok))) return; base = shown; t0 = performance.now(); }
+      if (skipTyping) break;
+      const want = Math.min(t.length, base + Math.ceil((performance.now() - t0) / 1000 * CPS));
+      if (want > shown) {
+        shown = want; el.textContent = t.slice(0, shown);
+        if (track) readProg.c = shown;
+        bubble.scrollTop = bubble.scrollHeight;
+      }
+      await sleep(25);
     }
     el.textContent = t;
     if (track) readProg.c = t.length;
     bubble.scrollTop = bubble.scrollHeight;
   }
-  if (useFocus) { await sleep(1400); if (tok === typingToken) setSpot('off'); }
+  if (useFocus) { await sleep(900); if (tok === typingToken) setSpot('off'); }
 }
 function remainingSpeech() {
   if (!activeParas) return '';
@@ -1114,7 +1122,7 @@ function nextSalt() {
 }
 /* ---------- giọng nói của gương ---------- */
 const TTS = 'speechSynthesis' in window;
-const VER = 'v14';
+const VER = 'v16';
 let viVoices = [], speakToken = 0, lastSpeech = '', tipShown = false;
 function loadVoices() { if (TTS) viVoices = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang) || /vi[eệ]t/i.test(v.name)); }
 if (TTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; } }
@@ -1462,7 +1470,7 @@ async function ask(raw) {
   const med = median(buf), A = assess(med, spread(buf), median(qbuf), lumaNow());   // chốt số đo ngay lúc hỏi
   let reading = buildReading(A.L, det.topic, todayStr(), med, nextSalt(), A, det);     // bản luận tích hợp: luôn có sẵn để dự phòng
   const aiP = reading.lowQuality ? null : askAI(q, det, A.L, A);                       // song song với lúc "suy ngẫm"
-  snapshot = takeSnapshot();
+  snapshot = takeSnapshot(); lastQ = q;
   state = 'thinking';
   mirrorEl.classList.add('thinking', 'ripple');
   typeParas([{ text: 'Gương đang suy ngẫm', dots: true }]);
@@ -1517,8 +1525,29 @@ function wrapText(x, text, maxW) {
   if (cur) lines.push(cur);
   return lines;
 }
-function drawCard(reading, snap) {
-  const W = 1080, H = 1620;
+const SITE_URL = 'https://conbac.github.io/GuongThan/';
+function shareQuote(r) {
+  let t = r.cardText || '';
+  if (r.ai && r.paras && r.paras.length) {                       // lời AI: lấy đoạn trọng tâm, thêm đoạn kế nếu còn ngắn
+    const body = r.paras.filter(p => p.cls !== 'note').map(p => p.text);
+    t = body[0] || t;
+    if (t.length < 150 && body[1]) t += ' ' + body[1];
+  }
+  t = t.replace(/\s+/g, ' ').trim();
+  if (t.length > 330) {                                           // cắt ở cuối câu gần nhất
+    const cut = t.slice(0, 330), k = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('; '));
+    t = k > 120 ? cut.slice(0, k + 1) : cut.replace(/\s*\S*$/, '…');
+  }
+  return t;
+}
+function star(x, cx, cy, R, r) {
+  x.beginPath();
+  for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + i * Math.PI / 4, d = i % 2 ? r : R; x.lineTo(cx + Math.cos(a) * d, cy + Math.sin(a) * d); }
+  x.closePath();
+}
+function drawCard(reading, snap, opts) {
+  opts = opts || {};
+  const W = 1080, H = 1620, SERIF = 'Georgia, "Times New Roman", serif';
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d');
   const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1d0f45'); bg.addColorStop(1, '#0a0618');
@@ -1529,21 +1558,36 @@ function drawCard(reading, snap) {
     x.beginPath(); x.arc(rn() * W, rn() * H, rn() * 2.4 + 0.5, 0, 6.283); x.fill();
   }
   x.textAlign = 'center';
-  x.fillStyle = '#f0cf7a'; x.font = '700 66px Georgia, "Times New Roman", serif';
-  x.fillText('GƯƠNG THẦN', W / 2, 120);
+  x.fillStyle = '#f0cf7a'; x.font = '700 64px ' + SERIF;
+  x.fillText('GƯƠNG THẦN', W / 2, 105);
+  const q = (opts.q || '').trim();
+  if (q) {
+    x.fillStyle = '#b9acd6'; x.font = 'italic 34px ' + SERIF;
+    let t = 'Hỏi: “' + q + '”';
+    while (x.measureText(t).width > 900 && t.length > 12) t = t.slice(0, -2).replace(/\s*\S*$/, '') + '…”';
+    x.fillText(t, W / 2, 165);
+  }
 
-  const cx = W / 2, cy = 610, rx = 335, ry = 440;
+  const cx = W / 2, cy = 660, rx = 320, ry = 420;
   const glow = x.createRadialGradient(cx, cy, 200, cx, cy, 620);
   glow.addColorStop(0, 'rgba(150,100,255,.35)'); glow.addColorStop(1, 'rgba(150,100,255,0)');
   x.fillStyle = glow; x.fillRect(0, 0, W, H);
 
   x.save(); x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); x.clip();
-  const sc = Math.max(2 * rx / snap.width, 2 * ry / snap.height);
-  const dw = snap.width * sc, dh = snap.height * sc;
-  x.drawImage(snap, cx - dw / 2, cy - dh / 2, dw, dh);
-  const v = x.createRadialGradient(cx, cy, 200, cx, cy, 460);
-  v.addColorStop(0, 'rgba(10,6,30,0)'); v.addColorStop(1, 'rgba(10,6,30,.5)');
-  x.fillStyle = v; x.fillRect(cx - rx, cy - ry, 2 * rx, 2 * ry);
+  if (opts.face === false || !snap) {                              // ẩn mặt: lòng gương huyền ảo
+    const g = x.createRadialGradient(cx, cy - 60, 40, cx, cy, ry);
+    g.addColorStop(0, '#5b3fa8'); g.addColorStop(.55, '#2a1768'); g.addColorStop(1, '#120a30');
+    x.fillStyle = g; x.fillRect(cx - rx, cy - ry, 2 * rx, 2 * ry);
+    x.fillStyle = 'rgba(247,227,161,.9)'; star(x, cx, cy - 20, 120, 28); x.fill();
+    x.fillStyle = 'rgba(247,227,161,.55)'; star(x, cx - 170, cy + 150, 36, 9); x.fill(); star(x, cx + 160, cy - 190, 28, 7); x.fill();
+  } else {
+    const sc = Math.max(2 * rx / snap.width, 2 * ry / snap.height);
+    const dw = snap.width * sc, dh = snap.height * sc;
+    x.drawImage(snap, cx - dw / 2, cy - dh / 2, dw, dh);
+    const v = x.createRadialGradient(cx, cy, 200, cx, cy, 460);
+    v.addColorStop(0, 'rgba(10,6,30,0)'); v.addColorStop(1, 'rgba(10,6,30,.5)');
+    x.fillStyle = v; x.fillRect(cx - rx, cy - ry, 2 * rx, 2 * ry);
+  }
   x.restore();
 
   const rg = x.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
@@ -1551,44 +1595,61 @@ function drawCard(reading, snap) {
   x.lineWidth = 30; x.strokeStyle = rg;
   x.beginPath(); x.ellipse(cx, cy, rx + 15, ry + 15, 0, 0, Math.PI * 2); x.stroke();
 
-  x.fillStyle = '#b9acd6'; x.font = 'italic 38px Georgia, "Times New Roman", serif';
-  x.fillText('Gương Thần luận về ' + reading.name, W / 2, 1125);
+  const top = cy + ry + 70;
+  x.fillStyle = '#b9acd6'; x.font = 'italic 36px ' + SERIF;
+  x.fillText('Gương Thần luận về ' + (opts.face === false ? 'ngươi' : reading.name), W / 2, top);
 
-  x.fillStyle = '#f6efe0'; x.font = 'italic 44px Georgia, "Times New Roman", serif';
-  let lines = wrapText(x, '“' + reading.cardText + '”', 900);
-  if (lines.length > 6) { lines = lines.slice(0, 6); lines[5] = lines[5].replace(/\s*\S*$/, '…”'); }
-  lines.forEach((l, i) => x.fillText(l, W / 2, 1195 + i * 60));
+  let size = 46, lines;
+  for (; size >= 36; size -= 2) {                                  // thu cỡ chữ cho vừa tối đa 7 dòng
+    x.font = 'italic ' + size + 'px ' + SERIF;
+    lines = wrapText(x, '“' + shareQuote(reading) + '”', 910);
+    if (lines.length <= 7) break;
+  }
+  if (lines.length > 7) { lines = lines.slice(0, 7); lines[6] = lines[6].replace(/\s*\S*$/, '…”'); }
+  x.fillStyle = '#f6efe0';
+  const lh = Math.round(size * 1.3);
+  lines.forEach((l, i) => x.fillText(l, W / 2, top + 66 + i * lh));
 
-  x.fillStyle = '#8f84ad'; x.font = '30px Georgia, "Times New Roman", serif';
-  x.fillText('🪞 Gương Thần • chỉ mang tính giải trí', W / 2, 1565);
+  x.fillStyle = '#f0cf7a'; x.font = '700 36px ' + SERIF;
+  x.fillText('Soi gương tại  conbac.github.io/GuongThan', W / 2, 1560);
+  x.fillStyle = '#8f84ad'; x.font = '26px ' + SERIF;
+  x.fillText('Chỉ mang tính giải trí', W / 2, 1597);
   return c;
 }
 
-let cardBlob = null, cardUrl = null;
-$('#cardBtn').onclick = () => {
+let cardBlob = null, cardUrl = null, cardFace = true, lastQ = '';
+function renderCard() {
   if (!lastReading || !snapshot) return;
-  const c = drawCard(lastReading, snapshot);
+  const c = drawCard(lastReading, snapshot, { q: lastQ, face: cardFace });
   c.toBlob(b => {
     cardBlob = b;
     if (cardUrl) URL.revokeObjectURL(cardUrl);
     cardUrl = URL.createObjectURL(b);
     $('#cardImg').src = cardUrl;
+    $('#faceBtn').textContent = cardFace ? '🙈 Ẩn mặt trên thẻ' : '🙂 Hiện mặt trên thẻ';
     $('#modal').classList.add('show');
   }, 'image/png');
-};
+}
+$('#cardBtn').onclick = () => { $('#shareNote').textContent = ''; renderCard(); };
+$('#faceBtn').onclick = () => { cardFace = !cardFace; renderCard(); };
 $('#closeBtn').onclick = () => $('#modal').classList.remove('show');
 $('#dlBtn').onclick = () => {
   if (!cardUrl) return;
   const a = document.createElement('a'); a.href = cardUrl; a.download = 'guong-than.png';
   document.body.appendChild(a); a.click(); a.remove();
+  $('#shareNote').textContent = 'Đã lưu ảnh vào máy.';
 };
 $('#shareBtn').onclick = async () => {
   if (!cardBlob) return;
   const file = new File([cardBlob], 'guong-than.png', { type: 'image/png' });
+  const text = 'Gương Thần luận tướng cho mình nè. Ngươi thử soi xem: ' + SITE_URL;
   try {
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: 'Gương Thần', text: 'Gương Thần xem tướng cho mình nè 🪞✨' });
-    } else { $('#dlBtn').click(); }
+      await navigator.share({ files: [file], title: 'Gương Thần', text });
+    } else {
+      $('#dlBtn').click();
+      try { await navigator.clipboard.writeText(SITE_URL); $('#shareNote').textContent = 'Máy chưa hỗ trợ chia sẻ trực tiếp: đã lưu ảnh và chép sẵn đường dẫn.'; } catch (e) { $('#shareNote').textContent = 'Máy chưa hỗ trợ chia sẻ trực tiếp: đã lưu ảnh.'; }
+    }
   } catch (e) { /* người dùng huỷ */ }
 };
 
