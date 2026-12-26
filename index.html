@@ -1145,7 +1145,7 @@ const TTS = 'speechSynthesis' in window && !!window.speechSynthesis;
     $('#inapp').classList.add('show');
   }
 }
-const VER = 'v18';
+const VER = 'v19';
 let viVoices = [], speakToken = 0, lastSpeech = '', tipShown = false;
 function loadVoices() { if (TTS) viVoices = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang) || /vi[eệ]t/i.test(v.name)); }
 if (TTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; } }
@@ -1388,6 +1388,7 @@ function smoothInto(lm) {                         // làm mượt chỉ để v�
   else for (let i = 0; i < lm.length; i++) { const q = smoothLm[i], p = lm[i]; q.x += (p.x - q.x) * a; q.y += (p.y - q.y) * a; q.z += (p.z - q.z) * a; }
   return smoothLm;
 }
+let pauseTok = 0;
 function onFaceLost() {
   buf = []; qbuf = []; lumaBuf = []; smoothLm = null;   // bỏ mẫu cũ, tránh luận theo mặt đã đi khỏi
   if (state === 'boot' || state === 'error') return;
@@ -1395,6 +1396,8 @@ function onFaceLost() {
   stopSpeaking();
   if (state === 'thinking' || (!readDone && activeParas)) {
     paused = true;
+    const pt = ++pauseTok;
+    setTimeout(() => { if (paused && pt === pauseTok) { paused = false; spotSaved = null; lost = false; setHint('Ta luận tiếp nhé'); if (!readDone && activeParas) { const r = remainingSpeech(); if (r) speak(r); } } }, 6000);
     spotSaved = { mode: spot.mode, key: spot.key };
     setSpot('off');
     setHint('👀 Gương mất dấu ngươi… quay lại đi, ta sẽ luận tiếp');
@@ -1416,8 +1419,8 @@ function onFaceBack() {
 function handleLandmarks(lm) {
   if (!lm) {
     goodFrames = 0; missing++;
-    if (missing === 10) onFaceLost();
-    if (missing >= 10) curLm = null;
+    if (missing === 18) onFaceLost();
+    if (missing >= 18) curLm = null;
     if (state === 'scan' || state === 'ready' || state === 'answered' || state === 'thinking') softHint('👀 Đưa mặt vào giữa gương nhé');
     return;
   }
@@ -1445,7 +1448,7 @@ function handleLandmarks(lm) {
       '\n---\n' + JSON.stringify(L) + '\nbuf ' + buf.length + ' good ' + goodFrames + extra;
   }
 
-  if (lost && goodFrames >= 15 && buf.length >= 8) onFaceBack();
+  if (lost && goodFrames >= (paused ? 6 : 15) && buf.length >= (paused ? 3 : 8)) onFaceBack();
   if (state === 'scan' && goodFrames >= 15 && buf.length >= 8) {
     state = 'ready'; spirit.gone = true;
     const g = 'Ta thấy ngươi rồi. Hãy nói đi, ngươi muốn biết điều gì?';
