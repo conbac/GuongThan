@@ -18,6 +18,9 @@
 <style>
 #toast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:50;padding:12px 14px;border-radius:14px;background:rgba(20,14,50,.95);border:1px solid rgba(240,207,122,.5);color:#f6efe0;font-size:14px;line-height:1.45;opacity:0;pointer-events:none;transition:opacity .3s}
 #toast.show{opacity:1}
+#inapp{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 8px);z-index:60;display:none;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(40,22,10,.96);border:1px solid rgba(240,207,122,.6);color:#f6efe0;font-size:13.5px;line-height:1.4}
+#inapp.show{display:flex}
+#inapp button{flex:none;padding:8px 12px;font-size:13px}
 #actions .ghost{font-size:12.5px;padding:10px 2px}
 .mirror.speaking .glass{box-shadow:0 0 38px 6px rgba(120,140,255,.65)}
 :root{--gold:#f0cf7a;--gold2:#b8862b;--ink:#f6efe0;--muted:#b9acd6}
@@ -122,6 +125,7 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:satura
 </head>
 <body>
 <pre id="dbg"></pre>
+<div id="inapp"><span id="inappMsg"></span><button class="ghost" id="inappGo">Mở Chrome</button><button class="ghost" id="inappX" aria-label="Đóng">✕</button></div>
 
 <!-- ============ MÀN GIỚI THIỆU ============ -->
 <section id="splash" class="screen active">
@@ -1127,8 +1131,21 @@ function nextSalt() {
   catch (e) { return String(Date.now()); }
 }
 /* ---------- giọng nói của gương ---------- */
-const TTS = 'speechSynthesis' in window;
-const VER = 'v17';
+const TTS = 'speechSynthesis' in window && !!window.speechSynthesis;
+/* mở trong trình duyệt nhúng (Zalo, Facebook, Messenger...) thường mất giọng đọc và micro: nhắc mở bằng Chrome */
+{
+  const ua = navigator.userAgent || '';
+  const inApp = /FBAN|FBAV|FB_IAB|Zalo|Instagram|Line\/|MessengerLite|Messenger|TikTok|musical_ly|; wv\)/i.test(ua);
+  if ((inApp || !TTS) && !sessionStorage.getItem('gt_inapp_x')) {
+    const isAndroid = /Android/i.test(ua);
+    $('#inappMsg').textContent = TTS ? 'Đang mở trong ứng dụng khác nên giọng Gương và micro có thể không chạy. Hãy mở bằng Chrome.' : 'Trình duyệt này không có giọng đọc. Hãy mở bằng Chrome để nghe Gương nói và dùng micro.';
+    if (isAndroid) $('#inappGo').onclick = () => { location.href = 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=https;package=com.android.chrome;end'; };
+    else $('#inappGo').style.display = 'none';
+    $('#inappX').onclick = () => { $('#inapp').classList.remove('show'); try { sessionStorage.setItem('gt_inapp_x', '1'); } catch (e) { } };
+    $('#inapp').classList.add('show');
+  }
+}
+const VER = 'v18';
 let viVoices = [], speakToken = 0, lastSpeech = '', tipShown = false;
 function loadVoices() { if (TTS) viVoices = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang) || /vi[eệ]t/i.test(v.name)); }
 if (TTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; } }
