@@ -8,12 +8,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Gương Thần</title>
 <meta property="og:type" content="website">
-<meta property="og:title" content="Gương Thần – Khám phá điều ẩn sau diện mạo">
-<meta property="og:description" content="Soi gương, hỏi điều ngươi muốn biết và nhận lời luận nhân tướng.">
+<meta property="og:title" content="Gương Thần – Gương biết xem tướng">
+<meta property="og:description" content="Soi gương, hỏi điều ngươi muốn biết, nhận lời luận nhân tướng theo hướng tích cực. Miễn phí, chỉ để giải trí.">
 <meta property="og:image" content="https://conbac.github.io/GuongThan/cover.png">
 <meta property="og:url" content="https://conbac.github.io/GuongThan/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Gương Thần: ứng dụng giải trí xem tướng.">
+<meta name="description" content="Gương Thần: ứng dụng giải trí xem tướng theo hướng tích cực, miễn phí.">
 
 <style>
 #toast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:50;padding:12px 14px;border-radius:14px;background:rgba(20,14,50,.95);border:1px solid rgba(240,207,122,.5);color:#f6efe0;font-size:14px;line-height:1.45;opacity:0;pointer-events:none;transition:opacity .3s}
@@ -133,10 +133,10 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:satura
 <section id="intro" class="screen">
   <div class="logo">🪞</div>
   <h1>Gương Thần</h1>
-  <p class="sub">Soi mặt vào gương, hỏi điều ngươi muốn biết — gương sẽ luận bàn nhân tướng của ngươi.</p>
+  <p class="sub">Soi mặt vào gương, hỏi điều ngươi muốn biết — gương sẽ luận bàn nhân tướng của ngươi theo hướng tích cực.</p>
   <button class="big" id="start">✨ Soi gương</button>
   <p class="fine">Khuôn mặt chỉ được xử lý ngay trên máy của bạn, không tải ảnh lên đâu cả.<br>
-  Nội dung dựa theo kiến thức Nhân tướng học và mang tính giải trí.<br>
+  Nội dung chỉ mang tính giải trí, không phải dự đoán khoa học.<br>
   Nếu dùng mic, trình duyệt có thể gửi giọng nói tới máy chủ nhận dạng của hãng trình duyệt.<br>
   Câu hỏi và mô tả nét mặt bằng chữ (không có ảnh) được gửi tới dịch vụ AI để Gương soạn lời luận. Nếu ngươi bấm 👍 hoặc 👎, câu hỏi và lời gương sẽ được lưu để cải thiện ứng dụng.</p>
 </section>
@@ -1024,11 +1024,17 @@ function aiFacts(L, A) {                 // hồ sơ nét mặt dạng chữ: ch
   for (const t of TRAITS) if (t.key !== 'shape' && okK(t.key) && t.lines[L[t.key]]) out.push(t.lines[L[t.key]]);
   return out;
 }
+function aiKeys(L, A) {                  // khóa nét mặt (nét:giá trị) để máy chủ tra kho tướng thư; chỉ gồm nét đủ tin cậy
+  const okK = k => A.conf[k] >= QC.confMin, out = [];
+  if (okK('shape') && L.shape) out.push('shape:' + L.shape);
+  for (const t of TRAITS) if (t.key !== 'shape' && okK(t.key) && L[t.key]) out.push(t.key + ':' + L[t.key]);
+  return out;
+}
 async function askAI(q, det, L, A) {
   if (!AI_URL || !navigator.onLine) return null;
   try {
-    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 9000);
-    const r = await fetch(AI_URL, { method: 'POST', body: JSON.stringify({ cid: CID, q: q || 'Gương hãy luận về ta', topic: det.topic, focus: det.focusPhrase || '', prediction: !!det.prediction, facts: aiFacts(L, A), hist: chatHist.slice(-3) }), signal: ctl.signal });
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 11000);
+    const r = await fetch(AI_URL, { method: 'POST', body: JSON.stringify({ cid: CID, q: q || 'Gương hãy luận về ta', topic: det.topic, focus: det.focusPhrase || '', prediction: !!det.prediction, facts: aiFacts(L, A), keys: aiKeys(L, A), fkeys: det.focusKeys || [], hist: chatHist.slice(-3) }), signal: ctl.signal });
     clearTimeout(to);
     const j = await r.json();
     return j && j.ok && Array.isArray(j.paras) && j.paras.length ? j.paras : null;
@@ -1122,7 +1128,7 @@ function nextSalt() {
 }
 /* ---------- giọng nói của gương ---------- */
 const TTS = 'speechSynthesis' in window;
-const VER = 'v16';
+const VER = 'v17';
 let viVoices = [], speakToken = 0, lastSpeech = '', tipShown = false;
 function loadVoices() { if (TTS) viVoices = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang) || /vi[eệ]t/i.test(v.name)); }
 if (TTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; } }
