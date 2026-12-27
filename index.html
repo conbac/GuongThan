@@ -61,6 +61,12 @@ h1{margin:0;font-size:44px;letter-spacing:2px;background:linear-gradient(180deg,
 .big{margin-top:10px;padding:15px 34px;border-radius:999px;border:0;font-size:20px;font-weight:700;color:#2a1a05;
   background:linear-gradient(145deg,#fbe9a8,#d9a73e 55%,#f1d07a);box-shadow:0 6px 30px rgba(240,207,122,.35)}
 .big:active{transform:scale(.97)}
+.agree{display:flex;gap:9px;align-items:flex-start;max-width:330px;font-size:13.5px;line-height:1.45;color:#d9cff2;text-align:left;margin:4px 0 2px}
+.agree input{flex:none;width:20px;height:20px;margin-top:1px;accent-color:#f0cf7a}
+.agree a,.legal a,.legal button{color:#f0cf7a}
+.legal{max-width:330px;font-size:13px;color:#8f84ad;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center}
+.legal button{background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer}
+.big:disabled{opacity:.45;filter:grayscale(.3)}
 .fine{max-width:330px;color:#8f84ad;font-size:13px;line-height:1.5;margin:6px 0 0}
 
 /* ---------- main ---------- */
@@ -138,11 +144,13 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:satura
   <div class="logo">🪞</div>
   <h1>Gương Thần</h1>
   <p class="sub">Soi mặt vào gương, hỏi điều ngươi muốn biết — gương sẽ luận bàn nhân tướng của ngươi theo hướng tích cực.</p>
-  <button class="big" id="start">✨ Soi gương</button>
+  <label class="agree"><input type="checkbox" id="agree"><span>Tôi từ 18 tuổi trở lên và đồng ý với <a href="terms.html" target="_blank" rel="noopener">Điều khoản</a> và <a href="privacy.html" target="_blank" rel="noopener">Chính sách riêng tư</a>.</span></label>
+  <button class="big" id="start" disabled>✨ Soi gương</button>
   <p class="fine">Khuôn mặt chỉ được xử lý ngay trên máy của bạn, không tải ảnh lên đâu cả.<br>
   Nội dung chỉ mang tính giải trí, không phải dự đoán khoa học.<br>
   Nếu dùng mic, trình duyệt có thể gửi giọng nói tới máy chủ nhận dạng của hãng trình duyệt.<br>
-  Câu hỏi và mô tả nét mặt bằng chữ (không có ảnh) được gửi tới dịch vụ AI để Gương soạn lời luận. Nếu ngươi bấm 👍 hoặc 👎, câu hỏi và lời gương sẽ được lưu để cải thiện ứng dụng.</p>
+  Câu hỏi và mô tả nét mặt bằng chữ (không có ảnh) được gửi tới dịch vụ AI để Gương soạn lời luận. Nếu ngươi bấm 👍 hoặc 👎, câu hỏi và lời gương sẽ được lưu để cải thiện ứng dụng. Ứng dụng ghi số liệu sử dụng ẩn danh (không có nội dung câu hỏi hay ảnh).</p>
+  <div class="legal"><a href="privacy.html" target="_blank" rel="noopener">Chính sách riêng tư</a><a href="terms.html" target="_blank" rel="noopener">Điều khoản</a><button id="eraseBtn">Xóa dữ liệu của tôi</button></div>
 </section>
 
 <!-- ============ MÀN GƯƠNG ============ -->
@@ -1022,6 +1030,16 @@ const spirit = { on: false, gone: false, t0: 0, a: 0 };
 const AI_URL = 'https://script.google.com/macros/s/AKfycbwW69YwkL4JYi0M8yNfbGOL49Y4dtOqU0uuxDFraRJkciog2kLuMvG-cLML0aqE1Vc/exec';
 const chatHist = [];
 const CID = (() => { try { let c = localStorage.getItem('gt_cid'); if (!c) { c = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('gt_cid', c); } return c; } catch (e) { return 'anon'; } })();
+
+/* ---------- đồng ý 18+, số liệu ẩn danh, xóa dữ liệu ---------- */
+const CONSENT_V = '1';
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+let consent = lsGet('gt_consent') === CONSENT_V;
+function track(ev, extra) {            // chỉ gửi sau khi người chơi đồng ý; không kèm nội dung câu hỏi hay ảnh
+  if (!AI_URL || !consent) return;
+  try { fetch(AI_URL, { method: 'POST', keepalive: true, body: JSON.stringify(Object.assign({ type: 'event', ev, cid: CID, ver: VER }, extra || {})) }).catch(() => { }); } catch (e) { }
+}
 function aiFacts(L, A) {                 // hồ sơ nét mặt dạng chữ: chỉ nét đủ tin cậy, không gửi ảnh
   const okK = k => A.conf[k] >= QC.confMin, out = [];
   if (okK('shape') && OPEN[L.shape]) out.push('Dáng mặt: ' + OPEN[L.shape]);
@@ -1145,7 +1163,7 @@ const TTS = 'speechSynthesis' in window && !!window.speechSynthesis;
     $('#inapp').classList.add('show');
   }
 }
-const VER = 'v19';
+const VER = 'v20';
 let viVoices = [], speakToken = 0, lastSpeech = '', tipShown = false;
 function loadVoices() { if (TTS) viVoices = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang) || /vi[eệ]t/i.test(v.name)); }
 if (TTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; } }
@@ -1481,6 +1499,7 @@ async function ask(raw) {
   actions.classList.remove('show'); fbEl.style.display = 'none'; fbCtx = null;
   paused = false; activeParas = null; readDone = true;
   const det = detectTopic(q);
+  track('ask', { topic: det.topic });
 
   if (det.flag === 'crisis') {
     state = 'answered';
@@ -1517,6 +1536,7 @@ async function ask(raw) {
   if (!paused) speak((reading.speech || '').replace(/[•🪞✨⭐]/g, ''));   // đang mất mặt thì chờ, nhận lại mặt mới đọc
   const tok0 = typingToken + 1;
   await typeParas(reading.paras, true);
+  track('answer', { topic: det.topic, ai: !!reading.ai });
   if (typingToken === tok0) { readDone = true; activeParas = null; actions.classList.add('show'); fbShow({ q: q || '', topic: det.topic, ai: !!reading.ai, text: (reading.speech || '').slice(0, 700) }); }
 }
 
@@ -1656,14 +1676,14 @@ function renderCard() {
     $('#modal').classList.add('show');
   }, 'image/png');
 }
-$('#cardBtn').onclick = () => { $('#shareNote').textContent = ''; renderCard(); };
+$('#cardBtn').onclick = () => { $('#shareNote').textContent = ''; track('share_open'); renderCard(); };
 $('#faceBtn').onclick = () => { cardFace = !cardFace; renderCard(); };
 $('#closeBtn').onclick = () => $('#modal').classList.remove('show');
 $('#dlBtn').onclick = () => {
   if (!cardUrl) return;
   const a = document.createElement('a'); a.href = cardUrl; a.download = 'guong-than.png';
   document.body.appendChild(a); a.click(); a.remove();
-  $('#shareNote').textContent = 'Đã lưu ảnh vào máy.';
+  $('#shareNote').textContent = 'Đã lưu ảnh vào máy.'; track('save');
 };
 $('#shareBtn').onclick = async () => {
   if (!cardBlob) return;
@@ -1671,7 +1691,7 @@ $('#shareBtn').onclick = async () => {
   const text = 'Gương Thần luận tướng cho mình nè. Ngươi thử soi xem: ' + SITE_URL;
   try {
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: 'Gương Thần', text });
+      await navigator.share({ files: [file], title: 'Gương Thần', text }); track('share_send');
     } else {
       $('#dlBtn').click();
       try { await navigator.clipboard.writeText(SITE_URL); $('#shareNote').textContent = 'Máy chưa hỗ trợ chia sẻ trực tiếp: đã lưu ảnh và chép sẵn đường dẫn.'; } catch (e) { $('#shareNote').textContent = 'Máy chưa hỗ trợ chia sẻ trực tiếp: đã lưu ảnh.'; }
@@ -1875,7 +1895,25 @@ function drawSparkles(t) {
 }
 requestAnimationFrame(drawSparkles);
 
-$('#start').onclick = () => { primeSpeech(); start(); };
+{
+  const ag = $('#agree'), st = $('#start');
+  ag.checked = consent; st.disabled = !consent;
+  ag.onchange = () => {
+    st.disabled = !ag.checked;
+    if (ag.checked) { const first = !consent; consent = true; lsSet('gt_consent', CONSENT_V); if (first) track('consent'); }
+    else { consent = false; try { localStorage.removeItem('gt_consent'); } catch (e) { } }
+  };
+  $('#eraseBtn').onclick = async () => {
+    if (!confirm('Xóa dữ liệu của bạn trên máy này và các phản hồi, số liệu gắn với mã ẩn danh của bạn?')) return;
+    let ok = !AI_URL;
+    if (AI_URL) { try { const r = await fetch(AI_URL, { method: 'POST', body: JSON.stringify({ type: 'erase', cid: CID }) }); const j = await r.json(); ok = !!(j && j.ok); } catch (e) { ok = false; } }
+    try { Object.keys(localStorage).filter(k => k.indexOf('gt_') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) { }
+    consent = false; ag.checked = false; st.disabled = true;
+    toast(ok ? 'Đã xóa dữ liệu của bạn. Ngươi cần đồng ý lại nếu muốn tiếp tục.' : 'Đã xóa dữ liệu trên máy. Chưa liên lạc được máy chủ, hãy thử lại sau hoặc gửi email theo Chính sách riêng tư.', 6000);
+  };
+}
+$('#start').onclick = () => { if (!consent) return; primeSpeech(); track('start'); start(); };
+track('open');
 </script>
 </body>
 </html>
