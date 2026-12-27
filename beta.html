@@ -109,6 +109,9 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:satura
 #retry{display:none}
 #retry.show{display:block}
 .chips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;width:100%;max-width:460px}
+#duoBar{display:none;flex-direction:column;gap:8px;align-items:center;width:100%;max-width:460px;padding:10px 12px;border-radius:14px;border:1px solid rgba(240,207,122,.55);background:rgba(240,207,122,.08);font-size:14px;line-height:1.45;text-align:center}
+.duoBtns{display:flex;gap:8px;width:100%}.duoBtns .ghost{padding:9px 10px}
+.chip.duo{border-color:rgba(240,207,122,.8);color:#f0cf7a}
 .chip{padding:7px 12px;border-radius:999px;border:1px solid rgba(240,207,122,.35);background:rgba(255,255,255,.05);color:var(--ink);font-size:14.5px}
 .chip:active{background:rgba(240,207,122,.2)}
 .row{display:flex;gap:8px;width:100%;max-width:460px;margin-top:2px}
@@ -191,11 +194,14 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:satura
     <button class="ghost" id="fbUp" style="flex:none;padding:8px 14px" data-en="👍 Good">👍 Hay</button>
     <button class="ghost" id="fbDown" style="flex:none;padding:8px 14px" data-en="👎 Not great">👎 Chưa hay</button>
   </div>
+  <div id="duoBar"><span id="duoMsg"></span><div class="duoBtns"><button class="ghost" id="duoLock" data-en="✅ Lock in">✅ Chốt</button><button class="ghost" id="duoCancel" data-en="Cancel">Hủy</button></div></div>
   <div class="chips" id="chips">
     <button class="chip" data-q="Tình duyên của ta thế nào?" data-en="❤️ Love" data-en-q="How is my love life?">❤️ Tình duyên</button>
     <button class="chip" data-q="Sự nghiệp của ta ra sao?" data-en="💼 Career" data-en-q="How is my career?">💼 Sự nghiệp</button>
     <button class="chip" data-q="Tài lộc của ta thế nào?" data-en="💰 Money" data-en-q="How is my money luck?">💰 Tài lộc</button>
     <button class="chip" data-q="Ta có được bình an không?" data-en="🕊️ Peace" data-en-q="Will I find peace?">🕊️ Bình an</button>
+    <button class="chip" data-q="Vận năm mới của ta thế nào?" data-en="🧧 New Year" data-en-q="What is my luck for the New Year?">🧧 Vận Tết</button>
+    <button class="chip duo" id="duoBtn" data-en="💞 Couple match">💞 Hợp tướng đôi</button>
     <button class="chip" data-q="Hôm nay của ta thế nào?" data-en="🌙 Today" data-en-q="How is my day today?">🌙 Hôm nay</button>
   </div>
   <div class="row">
@@ -365,7 +371,7 @@ function classify(f) {
 }
 
 /* ---------- nội dung: luôn tích cực, mơ hồ vừa đủ; không phán sức khỏe/tuổi thọ/chủng tộc/độ "đẹp" ---------- */
-const TOPIC_NAME = { tinh: 'tình duyên', nghiep: 'sự nghiệp', tai: 'tài lộc', binh: 'sự bình an trong lòng', nay: 'ngày hôm nay', chung: 'điều ngươi hỏi' };
+const TOPIC_NAME = { tinh: 'tình duyên', nghiep: 'sự nghiệp', tai: 'tài lộc', binh: 'sự bình an trong lòng', nay: 'ngày hôm nay', tet: 'vận năm mới', chung: 'điều ngươi hỏi' };
 
 const INTROS = [
   'Hừm… để ta nhìn kỹ nào.',
@@ -465,6 +471,13 @@ const COMBOS = [
 ];
 
 const CLOSE = {
+  tet: [
+    'Năm mới, vận mới: chọn một việc ngươi muốn làm bền cả năm và bắt đầu từ ngày đầu xuân.',
+    'Xuân sang đem hy vọng; thứ ngươi gieo trong ba tháng đầu năm sẽ nuôi cả năm của ngươi.',
+    'Đầu năm hãy mở lòng: một lời chúc chân thành, một cuộc gọi cho người xa — đó là lộc đầu xuân.',
+    'Năm Đinh Mùi hợp với sự hiền hòa và kiên trì; giữ nhịp đều, vận sẽ thuận dần.',
+    'Đón xuân bằng một mục tiêu nhỏ, rõ ràng, và một thói quen tốt ngươi sẽ giữ đến tháng Chạp.'
+  ],
   tinh: [
     'Duyên đến khi ngươi sống thật với mình — cứ là ngươi, đúng người sẽ tự nhìn thấy.',
     'Đừng vội tìm, hãy mở lòng; duyên lành thường đến lúc ngươi đang làm điều mình yêu.',
@@ -798,6 +811,7 @@ const PREDICT_NOTE = {
   nghiep: 'Tướng mặt không hẹn được ngày thăng tiến; nó chỉ chỉ ra thế mạnh. Kết quả đến từ việc ngươi làm ra.',
   tai: 'Tướng mặt không chỉ ra ngày phát tài; thu nhập thật cần kế hoạch, số liệu và quản lý rủi ro.',
   binh: 'Tướng mặt không hẹn được ngày yên ổn; yên ổn đến từ việc ngươi xử lý từng chuyện nhỏ.',
+  tet: 'Gương không đoán được việc cụ thể trong năm; ta chỉ gợi ý nhịp vận và cách dùng thế mạnh của ngươi để năm mới thuận hơn.',
   nay: 'Gương không đoán sự kiện cụ thể; ta chỉ gợi ý cách dùng thế mạnh của ngươi hôm nay.',
   chung: 'Tướng mặt chỉ nói khuynh hướng, không hẹn ngày giờ; hành động của ngươi mới là điều quyết định.'
 };
@@ -887,20 +901,20 @@ function buildReading(L, topic, dateStr, f, salt, A, det) {
   }
 
   /* ===== Đọc đầy đủ: 4 tầng ===== */
-  const topicKeys = k => (topic === 'chung' || topic === 'nay') ? true : traitOf(k).tags.includes(topic);
+  const topicKeys = k => (topic === 'chung' || topic === 'nay' || topic === 'tet') ? true : traitOf(k).tags.includes(topic);
   const traitKeys = TRAITS.map(t => t.key).filter(k => k !== 'shape' && k !== 'thirds' && good.includes(k));
   const used = new Set();
 
   // 🎯 Trọng tâm theo chủ đề (chỉ khi hỏi một chủ đề cụ thể)
-  if (topic !== 'chung' && topic !== 'nay') {
+  if (topic !== 'chung' && topic !== 'nay' && topic !== 'tet') {
     const hk = shuf(traitKeys.filter(topicKeys)).slice(0, 2);
     if (hk.length) {
       hk.forEach(k => used.add(k));
       paras.push({ text: '🎯 Về ' + name + ' — ' + hk.map(mean).join('; ') + '.', cls: 'trait', focus: fk(hk[0]) });
       if (det.prediction) paras.push({ text: PREDICT_NOTE[topic] || PREDICT_NOTE.chung, cls: 'note', focus: 'face' });
     }
-  } else if (topic === 'nay') {
-    paras.push({ text: '🎯 ' + pick(CLOSE.nay), cls: 'trait', focus: 'face' });
+  } else if (topic === 'nay' || topic === 'tet') {
+    paras.push({ text: '🎯 ' + pick(CLOSE[topic]), cls: 'trait', focus: 'face' });
   }
 
   // 🔮 Căn tính: hình dạng mặt (không số đo) + vài nét khí chất
@@ -960,6 +974,7 @@ const KW = {
   nghiep: ['su nghiep', 'cong viec', 'viec lam', 'thang chuc', 'sep', 'kinh doanh', 'khoi nghiep', 'hoc', 'thi', 'du an', 'xin viec', 'nghe nghiep', 'phong van', 'dong nghiep'],
   tai: ['tien', 'tai loc', 'giau', 'luong', 'dau tu', 'chung khoan', 'trade', 'forex', 'lam an', 'loi nhuan', 'tai chinh', 'may man'],
   binh: ['binh an', 'binh yen', 'hanh phuc', 'lo lang', 'tuong lai', 'ap luc', 'met moi', 'buon', 'tam trang'],
+  tet: ['tet', 'van nam moi', 'nam moi', 'dau nam', 'dinh mui', 'van nien', 'xuan'],
   nay: ['hom nay', 'ngay mai', 'tuan nay', 'thang nay', 'nam nay', 'sap toi']
 };
 const CRISIS = ['tu tu', 'tu sat', 'muon chet', 'chet di', 'khong muon song', 'ket thuc cuoc doi', 'tu lam hai', 'het muon song'];
@@ -1032,7 +1047,7 @@ const EN_T = {   // [meaning, caution, action]
 };
 const EN_PART = { slant: 'your outer eye corners', open: 'your eyes', spacing: 'the spacing of your eyes', browGap: 'the gap between brow and eye', browShape: 'your brow shape', browLen: 'your brow length', glabella: 'the space between your brows', thirds: 'your three zones', noseW: 'your nostril wings', noseL: 'your nose bridge', mouthW: 'your mouth', lip: 'your lips', smile: 'the corners of your mouth', jaw: 'your jaw and chin' };
 const EN_FOCUS_NAME = { slant: 'outer eye corners', open: 'eyes', spacing: 'eye spacing', browGap: 'brow-to-eye gap', browShape: 'brows', browLen: 'brows', glabella: 'brow gap', thirds: 'forehead, nose and chin', noseW: 'nostrils', noseL: 'nose', mouthW: 'mouth', lip: 'lips', smile: 'smile', jaw: 'jaw', shape: 'face shape' };
-const EN_TOPIC = { tinh: 'love', nghiep: 'career', tai: 'money', binh: 'inner peace', nay: 'today', chung: 'what you asked' };
+const EN_TOPIC = { tinh: 'love', nghiep: 'career', tai: 'money', binh: 'inner peace', nay: 'today', tet: 'your New Year luck', chung: 'what you asked' };
 const EN_PHASE = {
   U: { dom: 'Early life (to about 30) is where you shine: you learn fast, get noticed by mentors early, and see opportunity before your peers.', nor: 'Early life (to about 30) moves at an even pace: results come from steady learning more than early breakouts.' },
   M: { dom: 'Mid-life (about 31–50) is your strongest stage: career, money and relationships ripen together, so dare to take on bigger things.', nor: 'Mid-life (about 31–50) is steady and climbs step by step; the more even your rhythm, the more you achieve.' },
@@ -1040,6 +1055,7 @@ const EN_PHASE = {
 };
 const EN_OPENERS = { can: ['Your nature — ', 'Your temperament — ', 'The mirror sees in you — '], sang: ['Bright spot — ', 'Your greatest light — '], hung: ['Watch for — ', 'The mirror reminds you — '], cai: ['Improve your luck — ', 'To smooth your path — '] };
 const EN_CLOSE = {
+  tet: ['New year, new luck: pick one habit to keep all year and start it on the first day of spring.', 'What you sow in the first three months will feed your whole year.', 'Open your heart early in the year: a sincere greeting or a call to someone far away is your first good fortune.', 'The Year of the Goat favours gentleness and patience; keep a steady pace and luck turns your way.', 'Welcome spring with one small, clear goal and one good habit you will keep.'],
   tinh: ['Love favours the sincere; keep your heart open and your boundaries kind.', 'Warmth shown in small acts will carry you further than any sign.'],
   nghiep: ['Your path rewards steady effort; take one concrete step this week.', 'Opportunity favours the prepared; sharpen one skill now.'],
   tai: ['Wealth grows from habits more than luck; keep to a simple plan.', 'Be patient with money and generous in knowledge.'],
@@ -1093,18 +1109,18 @@ function buildReadingEN(L, topic, dateStr, f, salt, A, det) {
     return { paras, topic, name, closing, cardText: sp.length > 330 ? closing : sp, speech: sp, good, bad };
   }
   const tagOf = k => (traitOf(k) || { tags: [] }).tags;
-  const topicKeys = k => (topic === 'chung' || topic === 'nay') ? true : tagOf(k).includes(topic);
+  const topicKeys = k => (topic === 'chung' || topic === 'nay' || topic === 'tet') ? true : tagOf(k).includes(topic);
   const traitKeys = TRAITS.map(t => t.key).filter(k => k !== 'shape' && k !== 'thirds' && good.includes(k));
   const used = new Set();
-  if (topic !== 'chung' && topic !== 'nay') {
+  if (topic !== 'chung' && topic !== 'nay' && topic !== 'tet') {
     const hk = shuf(traitKeys.filter(topicKeys)).slice(0, 2);
     if (hk.length) {
       hk.forEach(k => used.add(k));
       paras.push({ text: '🎯 On ' + name + ' — ' + hk.map(k => mean(k)).join('; ') + '.', cls: 'trait', focus: fk(hk[0]) });
       if (det.prediction) paras.push({ text: EN_PREDICT, cls: 'note', focus: 'face' });
     }
-  } else if (topic === 'nay') {
-    paras.push({ text: '🎯 ' + pick(EN_CLOSE.nay), cls: 'trait', focus: 'face' });
+  } else if (topic === 'nay' || topic === 'tet') {
+    paras.push({ text: '🎯 ' + pick(EN_CLOSE[topic]), cls: 'trait', focus: 'face' });
   }
   const shapeOK = good.includes('shape');
   const charPool = shuf(['open', 'browShape', 'jaw', 'mouthW', 'spacing', 'lip', 'slant', 'smile', 'glabella', 'noseL'].filter(k => good.includes(k) && !used.has(k)));
@@ -1141,6 +1157,7 @@ function buildReadingEN(L, topic, dateStr, f, salt, A, det) {
 }
 
 const KW_EN = {
+  tet: ['tet', 'lunar new year', 'chinese new year', 'new year', 'new years', 'year ahead', 'year of the goat', 'goat year'],
   tinh: ['love', 'romance', 'romantic', 'girlfriend', 'boyfriend', 'marriage', 'marry', 'married', 'wife', 'husband', 'dating', 'date', 'crush', 'relationship', 'partner', 'soulmate', 'breakup', 'ex'],
   nghiep: ['career', 'job', 'work', 'promotion', 'boss', 'business', 'startup', 'study', 'exam', 'project', 'interview', 'colleague', 'profession', 'quit', 'resign'],
   tai: ['money', 'wealth', 'rich', 'salary', 'invest', 'investing', 'investment', 'stock', 'stocks', 'trade', 'trading', 'forex', 'profit', 'finance', 'financial', 'lucky', 'luck', 'income'],
@@ -1709,7 +1726,7 @@ function onFaceBack() {
     spotSaved = null;
     setHint('✨ Ta thấy ngươi rồi — luận tiếp nhé');
     if (!readDone && activeParas) { const r = remainingSpeech(); if (r) speak(r); }
-  } else if (state === 'ready') {
+  } else if (state === 'ready' && !duo.on) {
     const g = 'Ta đã nhận lại ngươi… ngươi muốn biết điều gì?';
     say(g); speak(g);
   }
@@ -1770,6 +1787,7 @@ function takeSnapshot() {
 
 async function ask(raw) {
   const q = (raw || '').trim();
+  if (duo.on) { toast(L2('Đang hợp tướng đôi: bấm Chốt hoặc Hủy trước nhé.', 'Couple reading in progress: tap Lock in or Cancel first.'), 2500); return; }
   if (state === 'boot' || state === 'thinking' || state === 'error') return;
   if (buf.length < 4) {
     const m = 'Gương chưa nhìn rõ mặt ngươi… Hãy nhìn thẳng vào gương rồi hỏi lại nhé.';
@@ -1824,7 +1842,7 @@ async function ask(raw) {
 
 $('#send').onclick = () => ask(qIn.value);
 qIn.addEventListener('keydown', e => { if (e.key === 'Enter') ask(qIn.value); });
-document.querySelectorAll('.chip').forEach(c => c.onclick = () => ask(c.dataset.q));
+document.querySelectorAll('.chip[data-q]').forEach(c => c.onclick = () => ask(c.dataset.q));
 $('#againBtn').onclick = () => { actions.classList.remove('show'); fbEl.style.display = 'none'; qIn.focus(); };
 
 /* ---------- mic ---------- */
@@ -1925,7 +1943,7 @@ function drawCard(reading, snap, opts) {
 
   const top = cy + ry + 70;
   x.fillStyle = '#b9acd6'; x.font = 'italic 36px ' + SERIF;
-  x.fillText(L2('Gương Thần luận về ' + (opts.face === false ? 'ngươi' : reading.name), 'The Mirror reads ' + (opts.face === false ? 'you' : reading.name)), W / 2, top);
+  x.fillText(L2('Gương Thần luận về ' + (opts.face === false && !reading.duo ? 'ngươi' : reading.name), 'The Mirror reads ' + (opts.face === false && !reading.duo ? 'you' : reading.name)), W / 2, top);
 
   let size = 46, lines;
   for (; size >= 36; size -= 2) {                                  // thu cỡ chữ cho vừa tối đa 7 dòng
@@ -1948,7 +1966,8 @@ function drawCard(reading, snap, opts) {
 let cardBlob = null, cardUrl = null, cardFace = true, lastQ = '';
 function renderCard() {
   if (!lastReading || !snapshot) return;
-  const c = drawCard(lastReading, snapshot, { q: lastQ, face: cardFace });
+  const duoCard = !!lastReading.duo; $('#faceBtn').style.display = duoCard ? 'none' : '';
+  const c = drawCard(lastReading, snapshot, { q: lastQ, face: duoCard ? false : cardFace });
   c.toBlob(b => {
     cardBlob = b;
     if (cardUrl) URL.revokeObjectURL(cardUrl);
@@ -1958,7 +1977,7 @@ function renderCard() {
     $('#modal').classList.add('show');
   }, 'image/png');
 }
-$('#cardBtn').onclick = () => { $('#shareNote').textContent = ''; track('share_open'); renderCard(); };
+$('#cardBtn').onclick = () => {  $('#shareNote').textContent = ''; track('share_open'); renderCard(); };
 $('#faceBtn').onclick = () => { cardFace = !cardFace; renderCard(); };
 $('#closeBtn').onclick = () => $('#modal').classList.remove('show');
 $('#dlBtn').onclick = () => {
@@ -2194,6 +2213,102 @@ requestAnimationFrame(drawSparkles);
     toast(ok ? 'Đã xóa dữ liệu của bạn. Ngươi cần đồng ý lại nếu muốn tiếp tục.' : 'Đã xóa dữ liệu trên máy. Chưa liên lạc được máy chủ, hãy thử lại sau hoặc gửi email theo Chính sách riêng tư.', 6000);
   };
 }
+
+/* ===================== HỢP TƯỚNG ĐÔI ===================== */
+const DUO_EL = { moc: ['Mộc', 'Wood'], kim: ['Kim', 'Metal'], tho: ['Thổ', 'Earth'], thuy: ['Thủy', 'Water'], hoa: ['Hỏa', 'Fire'] };
+const DUO_SINH = { moc: 'hoa', hoa: 'tho', tho: 'kim', kim: 'thuy', thuy: 'moc' };     // tương sinh: A nuôi B
+const DUO_KHAC = { moc: 'tho', tho: 'thuy', thuy: 'hoa', hoa: 'kim', kim: 'moc' };     // tương khắc: A lấn B
+const DUO_TRAITS = {
+  spacing: { vi: ['Cùng nhịp nghĩ: hai ngươi hiểu nhau nhanh, ít phải giải thích dài dòng.', 'Một người nhìn rộng, một người nhìn kỹ — ghép lại thành đôi vừa có đại cục vừa có chi tiết.', 'dễ cùng chung một điểm mù, hãy nhờ người ngoài góp ý chuyện lớn.'],
+             en: ['You think at the same pace, so you understand each other fast with little explaining.', 'One of you sees the wide view and the other the fine detail — together you cover both the big picture and the small print.', 'you may share the same blind spot, so ask an outsider about big decisions.'] },
+  noseW: { vi: ['Cùng kiểu quản tiền: dễ thống nhất chuyện chi tiêu, nhớ lập một quỹ chung.', 'Cách giữ tiền khác nhau — một người phóng khoáng, một người chắc tay; chia vai thì rất cân bằng.', 'cùng một thói quen tiền bạc thì cũng chung điểm yếu, hãy đặt hạn mức chi tiêu rõ ràng.'],
+           en: ['You handle money alike, so agreeing on spending is easy; start a shared fund.', 'Different money styles — one generous, one careful; split the roles and you balance each other.', 'with the same money habits you share the same weak spot, so set clear spending limits.'] },
+  mouthW: { vi: ['Cùng kiểu nói chuyện: dễ thấy đồng điệu, trò chuyện không cạn.', 'Một người nói nhiều, một người kiệm lời — người nói sưởi ấm, người nghe giữ bình tĩnh.', 'cùng kiểu giao tiếp thì dễ cùng im lặng khi có chuyện, hãy hẹn một buổi nói thật mỗi tuần.'],
+            en: ['You talk in a similar way, so conversation flows and rarely runs dry.', 'One talks more, one less — the talker warms the room and the listener keeps it calm.', 'with the same style you may both go quiet when trouble comes, so set a weekly honest talk.'] },
+  lip: { vi: ['Cùng cách thương yêu: đồng điệu trong việc thể hiện tình cảm.', 'Một người nồng nhiệt, một người kín đáo — hãy học đọc tình cảm của nhau qua việc làm.', 'cùng cách thể hiện thì có thể cùng thiếu một điều, nhớ nói lời yêu thương thành tiếng.'],
+         en: ['You love in a similar way and express affection in tune.', 'One warm and open, one reserved — learn to read each other\'s love through actions.', 'with the same style you may both lack the same thing, so say tender words out loud.'] },
+  jaw: { vi: ['Cùng sức bền: cùng chịu khó, vượt khó cùng nhau.', 'Một người bền gan, một người mềm mại — người cứng giữ nhịp, người mềm giữ không khí.', 'cùng gồng gánh thì dễ cùng kiệt sức, nhớ thay phiên nghỉ ngơi.'],
+         en: ['You share the same stamina and push through hard times together.', 'One is tough, one is soft — the firm one keeps the pace, the soft one keeps the mood.', 'if you both carry too much you may burn out together, so take turns resting.'] },
+  open: { vi: ['Cùng độ nhạy cảm: hiểu cảm xúc của nhau không cần nhiều lời.', 'Một người nhạy cảm, một người điềm tĩnh — người này thấu cảm, người kia vững vàng.', 'cùng nhạy cảm thì dễ cùng chùng xuống, hãy nhớ kéo nhau dậy.'],
+          en: ['You are equally sensitive and read each other\'s feelings with few words.', 'One is sensitive, one is calm — one brings empathy, the other steadiness.', 'two sensitive hearts may sink together, so remember to lift each other up.'] }
+};
+const duo = { on: false, step: 0, A: null };
+const DUO_KEYS = ['spacing', 'noseW', 'mouthW', 'lip', 'jaw', 'open'];
+function duoOK(A) { return Object.keys(A.conf).filter(k => A.conf[k] >= QC.confMin).length >= QC.minKeys; }
+function buildDuo(a, b) {      // a, b = { L, A }
+  const en = LANG === 'en', ix = en ? 1 : 0;
+  const rnd = mulberry32(hash(Object.keys(a.L).sort().map(k => k + a.L[k]).join('') + '|' + Object.keys(b.L).sort().map(k => k + b.L[k]).join('')));
+  const ok = (x, k) => x.A.conf[k] >= QC.confMin && x.L[k];
+  const sa = a.L.shape, sb = b.L.shape, el = DUO_EL;
+  let rel = 'soft', relTxt, bonus = 0;
+  if (el[sa] && el[sb]) {
+    if (sa === sb) { rel = 'same'; relTxt = en ? 'the same ' + el[sa][1] + ' face shape: you understand each other quickly, but share the same weak points too' : 'cùng hình ' + el[sa][0] + ': hiểu nhau rất nhanh, nhưng cũng dễ chung điểm yếu'; }
+    else if (DUO_SINH[sa] === sb) { rel = 'sinh'; bonus = 1; relTxt = en ? el[sa][1] + ' feeds ' + el[sb][1] + ': Person A naturally nourishes and supports Person B' : el[sa][0] + ' sinh ' + el[sb][0] + ': người A tự nhiên nâng đỡ, nuôi dưỡng người B'; }
+    else if (DUO_SINH[sb] === sa) { rel = 'sinh'; bonus = 1; relTxt = en ? el[sb][1] + ' feeds ' + el[sa][1] + ': Person B naturally nourishes and supports Person A' : el[sb][0] + ' sinh ' + el[sa][0] + ': người B tự nhiên nâng đỡ, nuôi dưỡng người A'; }
+    else if (DUO_KHAC[sa] === sb || DUO_KHAC[sb] === sa) { rel = 'khac'; relTxt = en ? el[sa][1] + ' and ' + el[sb][1] + ' are opposite temperaments: friction at first, but great growth if you listen' : el[sa][0] + ' và ' + el[sb][0] + ' khác tính nhau: thuở đầu hay va chạm, nhưng biết lắng nghe thì cùng nhau lớn lên'; }
+    else { relTxt = en ? el[sa][1] + ' and ' + el[sb][1] + ' sit side by side without clashing: an easy, comfortable pairing' : el[sa][0] + ' và ' + el[sb][0] + ' đứng cạnh nhau không xung khắc: một cặp dễ chịu, thoải mái'; }
+  } else relTxt = en ? 'your soft, flexible face shapes blend easily' : 'dáng mặt mềm dẻo của hai người dễ hòa vào nhau';
+  const same = [], diff = [];
+  DUO_KEYS.forEach(k => { if (ok(a, k) && ok(b, k)) (a.L[k] === b.L[k] ? same : diff).push(k); });
+  const stars = Math.min(5, 3 + bonus + (diff.length >= 3 ? 1 : 0));
+  const shuf = x => x.slice().sort(() => rnd() - 0.5);
+  const paras = [];
+  paras.push({ text: '💞 ' + (en ? 'Compatibility ' : 'Độ hòa hợp ') + '⭐'.repeat(stars) + ' — ' + relTxt + '.', cls: 'trait', focus: 'face' });
+  const good = shuf(diff).slice(0, 1).map(k => DUO_TRAITS[k][ix === 1 ? 'en' : 'vi'][1]).concat(shuf(same).slice(0, 1).map(k => DUO_TRAITS[k][ix === 1 ? 'en' : 'vi'][0]));
+  if (!good.length) good.push(en ? 'You have different features everywhere, which makes you an interesting, complementary pair.' : 'Nét mặt hai người khác nhau ở nhiều chỗ, đó chính là sự bổ sung thú vị cho nhau.');
+  paras.push({ text: '🌟 ' + (en ? 'Where you fit — ' : 'Điểm hợp — ') + good.join(' '), cls: 'trait', focus: 'face' });
+  const ws = shuf(same).slice(0, 1).map(k => DUO_TRAITS[k][ix === 1 ? 'en' : 'vi'][2]);
+  const relWarn = rel === 'khac' ? (en ? 'you may clash on small things, so pause before replying' : 'dễ va chạm vì chuyện nhỏ, hãy dừng một nhịp trước khi đáp lời') : rel === 'same' ? (en ? 'you may amplify each other\'s habits' : 'dễ khuếch đại thói quen của nhau') : (en ? 'one of you may lean on the other too much' : 'dễ có người nương tựa quá nhiều vào người kia');
+  paras.push({ text: '🌑 ' + (en ? 'Watch for — ' : 'Cần để ý — ') + (ws.length ? ws[0].replace(/\.$/, '') : relWarn) + (en ? '. A gentle reminder, not a bad omen.' : '. Chỉ là lời nhắc nhẹ, không phải điềm xấu.'), cls: 'trait', focus: 'face' });
+  const acts = en ? ['Plan one small thing to do together each week, and keep it.', 'Each say one thing you appreciate about the other tonight.', 'Pick a shared goal for the next three months and write it down together.']
+    : ['Mỗi tuần hẹn một việc nhỏ làm cùng nhau và giữ lời hẹn.', 'Tối nay mỗi người nói một điều mình trân trọng ở người kia.', 'Chọn một mục tiêu chung cho ba tháng tới và cùng viết ra giấy.'];
+  paras.push({ text: '🌱 ' + (en ? 'Try this — ' : 'Gợi ý cho đôi — ') + acts[Math.floor(rnd() * acts.length)], cls: 'trait', focus: 'face' });
+  const note = en ? 'This is for fun, not a verdict on any relationship ✨' : 'Chỉ để vui và gợi mở, không phải phán quyết cho một mối quan hệ ✨';
+  paras.push({ text: note, cls: 'note' });
+  const body = paras.filter(p => p.cls !== 'note'), sp = body.map(p => p.text).join(' ');
+  return { paras, topic: 'duo', name: en ? 'the two of you' : 'duyên của hai người', closing: body[0].text, cardText: body[0].text.replace(/^💞\s*/, ''), speech: sp, duo: true };
+}
+const duoBar = $('#duoBar'), duoMsg = $('#duoMsg'), duoLock = $('#duoLock');
+function duoSay(msg) { duoMsg.textContent = msg; }
+function duoReset() { duo.on = false; duo.step = 0; duo.A = null; duoBar.style.display = 'none'; $('#chips').style.display = ''; }
+function duoStart() {
+  if (state === 'boot' || state === 'thinking' || state === 'error') return;
+  duo.on = true; duo.step = 1; duo.A = null;
+  stopSpeaking(); actions.classList.remove('show'); fbEl.style.display = 'none'; fbCtx = null; activeParas = null; readDone = true; paused = false;
+  $('#chips').style.display = 'none'; duoBar.style.display = 'flex'; setSpot('off');
+  buf = []; qbuf = []; lumaBuf = []; goodFrames = 0;
+  duoSay(L2('💞 Người A soi mặt vào gương, nhìn thẳng rồi bấm Chốt. (Cả hai người cần đồng ý được soi.)', '💞 Person A: look straight into the mirror, then tap Lock in. (Both people must agree to be scanned.)'));
+  say(L2('Hợp tướng đôi. Người thứ nhất, mời soi mặt vào gương.', 'Couple reading. First person, please look into the mirror.'));
+  track('duo_start');
+}
+async function duoLockIn() {
+  if (!duo.on) return;
+  if (buf.length < 8 || goodFrames < 8) { toast(L2('Gương chưa nhìn rõ mặt. Nhìn thẳng gương, giữ yên vài giây rồi bấm lại.', 'The mirror cannot see the face yet. Look straight, hold still a few seconds and tap again.'), 3500); return; }
+  const med = median(buf), A = assess(med, spread(buf), median(qbuf), lumaNow());
+  if (!duoOK(A)) { toast(L2('Ánh sáng hoặc góc mặt chưa đủ rõ. Ngồi chỗ sáng, nhìn thẳng gương rồi bấm lại.', 'Light or angle is not good enough. Sit in good light, face the mirror and tap again.'), 4000); return; }
+  if (duo.step === 1) {
+    duo.A = { L: A.L, A }; duo.step = 2; buf = []; qbuf = []; lumaBuf = []; goodFrames = 0; lost = false;
+    duoSay(L2('💞 Người B vào soi gương (người A tránh ra), nhìn thẳng rồi bấm Chốt.', '💞 Person B: step in (Person A steps aside), look straight, then tap Lock in.'));
+    say(L2('Đã ghi nhận người thứ nhất. Người thứ hai, mời vào gương.', 'First person recorded. Second person, please step in.')); speak(L2('Đã ghi nhận người thứ nhất. Người thứ hai, mời vào gương.', 'First person recorded. Second person, please step in.'));
+    return;
+  }
+  const a = duo.A, b = { L: A.L, A }; snapshot = takeSnapshot(); lastQ = L2('Hợp tướng đôi', 'Couple compatibility');
+  duoReset(); state = 'thinking'; mirrorEl.classList.add('thinking', 'ripple');
+  typeParas([{ text: 'Gương đang suy ngẫm', dots: true }]); setSpot('scan');
+  await sleep(2600);
+  mirrorEl.classList.remove('thinking', 'ripple');
+  const reading = buildDuo(a, b); lastReading = reading; state = 'answered';
+  activeParas = reading.paras; readProg = { i: 0, c: 0 }; readDone = false;
+  if (!paused) speak((reading.speech || '').replace(/[•🪞✨⭐]/g, ''));
+  const tok0 = typingToken + 1;
+  await typeParas(reading.paras, true);
+  track('duo_done');
+  if (typingToken === tok0) { readDone = true; activeParas = null; actions.classList.add('show'); }
+}
+$('#duoLock').onclick = duoLockIn;
+$('#duoCancel').onclick = () => { duoReset(); stopSpeaking(); say(tr(GREET)); };
+$('#duoBtn').onclick = duoStart;
+
 function onLangChange() {   // đổi ngôn ngữ: nạp lại giọng, tên giọng, nút âm thanh
   stopSpeaking(); loadVoices();
   $('#voiceBtn').textContent = '🎚️ ' + tr(VOICE_PRESETS[voiceKey].name);
