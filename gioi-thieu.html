@@ -6,6 +6,9 @@
 <title>Gương Thần – Soi mặt, hỏi một câu, gương luận nhân tướng</title>
 <meta name="description" content="Gương Thần là ứng dụng giải trí: soi mặt vào gương, hỏi điều bạn muốn biết, nhận lời luận nhân tướng theo hướng tích cực bằng giọng nói. Miễn phí, chạy ngay trên trình duyệt.">
 <meta name="theme-color" content="#0c0820">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Gương Thần – Gương biết xem tướng">
 <meta property="og:description" content="Soi mặt, hỏi một câu, nghe gương luận nhân tướng theo hướng tích cực. Miễn phí, chỉ để giải trí.">
@@ -13,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&display=swap" rel="stylesheet">
 <style>
 :root{
   --night:#0c0820; --deep:#1d0f45; --violet:#2a1768; --gold:#f0cf7a; --bronze:#b8862b; --moon:#e9e2f7; --mute:#a99dc9; --lacquer:#c4453c;
@@ -133,6 +136,49 @@ footer{padding:50px 0 70px;border-top:1px solid rgba(240,207,122,.2);color:var(-
 footer .wrap{display:grid;gap:14px}
 .share{background:none;border:0;color:var(--gold);font:600 15px var(--sans);padding:0;cursor:pointer;text-decoration:underline;text-align:left}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* ---- v2: tên gương, khung gương, cài ứng dụng ---- */
+.brand{font-size:26px;letter-spacing:.01em}
+.brand i{width:32px;height:32px;box-shadow:0 0 14px rgba(240,207,122,.55)}
+.brand{white-space:nowrap}nav a,.hbtn{white-space:nowrap}nav{gap:18px;font-size:14.5px}
+@media(min-width:860px) and (max-width:1100px){nav a:nth-child(3),nav a:nth-child(6){display:none}}
+.hbtn{display:none;min-height:38px;padding:0 16px;font-size:14px}
+.hero{overflow:hidden;background:
+  radial-gradient(ellipse 70% 50% at 50% 0%,rgba(110,70,230,.38),transparent 70%),
+  radial-gradient(ellipse 55% 50% at 80% 70%,rgba(74,46,170,.4),transparent 70%),
+  radial-gradient(1.5px 1.5px at 12% 22%,#fff8,transparent),radial-gradient(1.5px 1.5px at 30% 78%,#f0cf7acc,transparent),
+  radial-gradient(1px 1px at 55% 14%,#fff9,transparent),radial-gradient(1.5px 1.5px at 72% 32%,#fff7,transparent),
+  radial-gradient(1px 1px at 90% 80%,#f0cf7a99,transparent),radial-gradient(1px 1px at 8% 60%,#fff6,transparent),
+  radial-gradient(1.5px 1.5px at 44% 90%,#fff6,transparent),radial-gradient(1px 1px at 95% 12%,#fff8,transparent)}
+.hero .wrap.mark{display:block;text-align:center;padding-top:6px;padding-bottom:34px}
+@media(min-width:900px){.hero .wrap.mark{display:block}}
+.mark .name{margin:0;display:block;font-family:var(--serif);font-weight:900;font-size:clamp(52px,16vw,168px);white-space:nowrap;line-height:1.18;padding-bottom:.06em;letter-spacing:-.02em;
+  background:linear-gradient(180deg,#fff3c4 8%,#f0cf7a 40%,#b8862b 78%,#e9c46a);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 28px rgba(240,207,122,.38)) drop-shadow(0 6px 0 rgba(60,30,0,.45));animation:shine 7s ease-in-out infinite}
+@keyframes shine{50%{filter:drop-shadow(0 0 44px rgba(255,226,140,.65)) drop-shadow(0 6px 0 rgba(60,30,0,.45))}}
+.mark .rule{display:flex;align-items:center;justify-content:center;gap:14px;margin:20px auto 0;max-width:520px;color:var(--gold)}
+.mark .rule::before,.mark .rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.mark .rule::after{transform:scaleX(-1)}
+.mark .rule b{width:10px;height:10px;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.mark .sub{margin-top:14px;font:500 clamp(16px,3.4vw,22px)/1.4 var(--serif);font-style:italic;color:#d9cff3}
+.hero{padding-top:34px}
+.hero h2.tag1{font-size:clamp(34px,6vw,60px);color:var(--moon)}.hero h2.tag1 b{color:var(--gold)}
+.mirror{padding:16px;box-shadow:0 0 0 2px rgba(255,236,170,.35),0 0 0 14px rgba(240,207,122,.07),0 0 0 15px rgba(240,207,122,.3),0 30px 90px -20px rgba(90,60,220,.7)}
+.mirror::before{content:"";position:absolute;inset:-34px;border-radius:50%;z-index:-1;background:repeating-conic-gradient(from 0deg,rgba(240,207,122,.28) 0 1.2deg,transparent 1.2deg 7.5deg);-webkit-mask:radial-gradient(circle,transparent 60%,#000 61%,transparent 72%);mask:radial-gradient(circle,transparent 60%,#000 61%,transparent 72%);animation:spin 90s linear infinite}
+.mirror::after{content:"";position:absolute;inset:7px;border-radius:50%;border:1.5px solid rgba(60,30,0,.5);pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mirrorBox{position:relative;isolation:isolate}
+.installBox{margin-top:12px;max-width:34em;display:none;padding:16px 18px;border-radius:16px;border:1px solid rgba(240,207,122,.35);background:rgba(42,23,104,.5);font-size:15.5px;color:#d6cdf0}
+.installBox.open{display:block}
+.installBox b{color:var(--gold)}
+.installBox ol{margin:8px 0 0;padding-left:20px}
+.inst{padding:58px 0;background:linear-gradient(100deg,rgba(42,23,104,.7),rgba(29,15,69,.5));border-block:1px solid rgba(240,207,122,.25)}
+.inst .wrap{display:grid;gap:26px;align-items:center}
+.inst .ic{width:96px;height:96px;border-radius:24px;border:2px solid var(--gold);box-shadow:0 10px 40px -8px rgba(240,207,122,.5)}
+.inst p{color:#cfc5ea;max-width:36em;margin-top:10px}
+.inst .how{display:grid;gap:6px;margin-top:14px;font-size:15.5px;color:#d6cdf0}
+.inst .how b{color:var(--gold)}
+@media(min-width:800px){.inst .wrap{grid-template-columns:auto 1fr auto;gap:36px}.hbtn.show{display:inline-flex}}
 </style>
 </head>
 <body>
@@ -147,6 +193,7 @@ footer .wrap{display:grid;gap:14px}
       <a href="#phien-ban"><span class="vi">Phiên bản</span><span class="en">Versions</span></a>
       <a href="#hoi-dap"><span class="vi">Hỏi đáp</span><span class="en">FAQ</span></a>
     </nav>
+    <button class="btn primary hbtn" data-install type="button"><span class="vi">Cài ứng dụng</span><span class="en">Install app</span></button>
     <div class="lang" role="group" aria-label="Ngôn ngữ / Language"><button data-set="vi">VI</button><button data-set="en">EN</button></div>
   </div>
 </header>
@@ -154,12 +201,17 @@ footer .wrap{display:grid;gap:14px}
 <main id="top">
 <!-- ===== HERO ===== -->
 <div class="hero">
+  <div class="wrap mark">
+    <h1 class="name"><span class="vi">Gương Thần</span><span class="en">Magic Mirror</span></h1>
+    <div class="rule" aria-hidden="true"><b></b></div>
+    <p class="sub"><span class="vi">Chiếc gương biết xem tướng, soi là thấy</span><span class="en">The mirror that reads your face</span></p>
+  </div>
   <div class="wrap">
     <div>
-      <h1>
+      <h2 class="tag1">
         <span class="vi">Soi mặt vào gương. <b>Hỏi điều ngươi muốn biết.</b></span>
         <span class="en">Look into the mirror. <b>Ask what you wish to know.</b></span>
-      </h1>
+      </h2>
       <p class="lead">
         <span class="vi">Gương Thần nhìn khuôn mặt bạn qua camera, rồi luận nhân tướng theo hướng tích cực bằng giọng nói và chữ chạy. Miễn phí, mở là dùng ngay trên điện thoại.</span>
         <span class="en">Magic Mirror looks at your face through the camera and reads it in the tradition of Vietnamese face-reading, always on the positive side, with voice and flowing text. Free, and it runs right in your phone's browser.</span>
@@ -167,7 +219,9 @@ footer .wrap{display:grid;gap:14px}
       <div class="cta">
         <a class="btn primary" href="index.html"><span class="vi">Soi gương ngay</span><span class="en">Open the mirror</span></a>
         <a class="btn ghost" href="beta.html"><span class="vi">Thử bản beta có tiếng Anh</span><span class="en">Try the beta with English</span></a>
+        <button class="btn ghost" data-install type="button"><span class="vi">📲 Cài ứng dụng</span><span class="en">📲 Install app</span></button>
       </div>
+      <div class="installBox" id="installBox" role="status"></div>
       <p class="fine">
         <span class="vi">Dành cho người từ 18 tuổi. Nội dung chỉ để giải trí, không phải khoa học hay dự đoán chắc chắn. Nên mở bằng Chrome để nghe được giọng gương.</span>
         <span class="en">For ages 18 and over. Entertainment only, not science or a firm prediction. Open it in Chrome to hear the mirror's voice.</span>
@@ -268,6 +322,22 @@ footer .wrap{display:grid;gap:14px}
   </div>
 </section>
 
+<!-- ===== CÀI ỨNG DỤNG ===== -->
+<section class="inst" id="cai-dat">
+  <div class="wrap">
+    <img class="ic" src="icon-192.png" alt="" width="96" height="96">
+    <div>
+      <h2><span class="vi">Đặt Gương Thần ngay trên màn hình chính</span><span class="en">Put the mirror on your home screen</span></h2>
+      <p><span class="vi">Cài một lần, mở như ứng dụng thật: toàn màn hình, vào nhanh, lần sau tải gọn hơn. Không cần cửa hàng ứng dụng, không tốn dung lượng đáng kể.</span><span class="en">Install once and open it like a real app: full screen, quick to launch, lighter to load next time. No app store needed and almost no storage.</span></p>
+      <div class="how">
+        <span><b>Android (Chrome):</b> <span class="vi">bấm nút Cài ứng dụng, hoặc menu ⋮ rồi chọn Cài đặt ứng dụng.</span><span class="en">tap Install app, or the ⋮ menu then Install app.</span></span>
+        <span><b>iPhone (Safari):</b> <span class="vi">bấm Chia sẻ, rồi Thêm vào MH chính.</span><span class="en">tap Share, then Add to Home Screen.</span></span>
+      </div>
+    </div>
+    <button class="btn primary" data-install type="button"><span class="vi">📲 Cài ứng dụng</span><span class="en">📲 Install app</span></button>
+  </div>
+</section>
+
 <!-- ===== HỎI ĐÁP ===== -->
 <section id="hoi-dap">
   <div class="wrap">
@@ -284,7 +354,7 @@ footer .wrap{display:grid;gap:14px}
 
 <footer>
   <div class="wrap">
-    <div style="color:var(--gold);font:700 22px var(--serif)"><span class="vi">Gương Thần</span><span class="en">Magic Mirror</span></div>
+    <div style="color:var(--gold);font:900 34px var(--serif)"><span class="vi">Gương Thần</span><span class="en">Magic Mirror</span></div>
     <p><span class="vi">Ứng dụng giải trí lấy cảm hứng từ nhân tướng học dân gian. Không phải khoa học, không thay thế tư vấn y tế, tâm lý, pháp lý hay tài chính.</span><span class="en">An entertainment app inspired by folk face-reading. Not science, and no substitute for medical, psychological, legal or financial advice.</span></p>
     <button class="share" id="shareSite"><span class="vi">Chia sẻ trang này cho bạn bè</span><span class="en">Share this page with a friend</span></button>
   </div>
@@ -302,6 +372,28 @@ footer .wrap{display:grid;gap:14px}
     renderChips(); play(cur);
   }
   document.querySelectorAll('.lang [data-set]').forEach(function (b) { b.onclick = function () { setLang(b.dataset.set); }; });
+
+
+  /* ---- cài ứng dụng (PWA) ---- */
+  var dp = null, standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent), inapp = /FBAN|FBAV|Zalo|Instagram|Line\/|MicroMessenger/i.test(navigator.userAgent);
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(function () { });
+  var ibtns = document.querySelectorAll('[data-install]'), ibox = document.getElementById('installBox'), hb = document.querySelector('.hbtn');
+  function T(vi, en) { return LANG === 'en' ? en : vi; }
+  if (standalone) { ibtns.forEach(function (b) { b.style.display = 'none'; }); var sec = document.getElementById('cai-dat'); if (sec) sec.style.display = 'none'; }
+  else if (hb) hb.classList.add('show');
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); dp = e; });
+  window.addEventListener('appinstalled', function () { ibtns.forEach(function (b) { b.style.display = 'none'; }); });
+  ibtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (dp) { dp.prompt(); dp.userChoice.finally(function () { dp = null; }); return; }
+      var h;
+      if (inapp) h = T('<b>Bạn đang ở trình duyệt trong ứng dụng khác.</b> Hãy mở trang này bằng Chrome (iPhone: Safari) rồi cài.', '<b>You are inside another app\'s browser.</b> Open this page in Chrome (iPhone: Safari) and install from there.');
+      else if (ios) h = T('<b>Trên iPhone:</b><ol><li>Bấm nút Chia sẻ ở thanh Safari</li><li>Chọn Thêm vào MH chính</li><li>Bấm Thêm</li></ol>', '<b>On iPhone:</b><ol><li>Tap Share in Safari</li><li>Choose Add to Home Screen</li><li>Tap Add</li></ol>');
+      else h = T('<b>Cài thủ công:</b><ol><li>Mở menu ⋮ của Chrome</li><li>Chọn Cài đặt ứng dụng (hoặc Thêm vào màn hình chính)</li></ol>Nếu không thấy mục này, hãy tải lại trang một lần rồi thử lại.', '<b>Install manually:</b><ol><li>Open Chrome\'s ⋮ menu</li><li>Choose Install app (or Add to Home screen)</li></ol>If you do not see it, reload the page once and try again.');
+      ibox.innerHTML = h; ibox.classList.add('open'); ibox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  });
 
   /* ---- gương mẫu ---- */
   var DEMOS = [
