@@ -19,6 +19,15 @@
 <meta name="description" content="Gương Thần: ứng dụng giải trí xem tướng theo hướng tích cực, miễn phí.">
 
 <style>
+#gate{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 30%,#2a1768,#070a1f 70%);text-align:center;color:#f6efe0}
+#gate.on{display:flex}
+#gate .gbox{max-width:340px;display:flex;flex-direction:column;gap:14px;align-items:center}
+#gate h2{margin:0;color:#f0cf7a;font-family:Georgia,serif;font-size:26px}
+#gate p{margin:0;line-height:1.55;color:#d6cdf0;font-size:16px}
+#gate input{width:100%;text-align:center;font-size:20px;letter-spacing:.12em;text-transform:uppercase;padding:12px;border-radius:14px;border:1.5px solid #f0cf7a88;background:rgba(255,255,255,.07);color:#fff}
+#gate button{min-height:48px;padding:0 28px;border-radius:999px;border:0;background:linear-gradient(180deg,#f7dc8e,#d9a93f);color:#241405;font-weight:700;font-size:16px}
+#gate .gerr{color:#ffb8b0;min-height:20px;font-size:14px}
+.noinstall #pwaBtn{display:none!important}
 #toast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:50;padding:12px 14px;border-radius:14px;background:rgba(20,14,50,.95);border:1px solid rgba(240,207,122,.5);color:#f6efe0;font-size:14px;line-height:1.45;opacity:0;pointer-events:none;transition:opacity .3s}
 #toast.show{opacity:1}
 #inapp{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 8px);z-index:60;display:none;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(40,22,10,.96);border:1px solid rgba(240,207,122,.6);color:#f6efe0;font-size:13.5px;line-height:1.4}
@@ -1353,6 +1362,10 @@ async function askAI(q, det, L, A) {
     const r = await fetch(AI_URL, { method: 'POST', body: JSON.stringify({ cid: CID, lang: LANG, q: q || L2('Gương hãy luận về ta', 'Mirror, read me'), topic: det.topic, focus: det.focusPhrase || '', prediction: !!det.prediction, facts: aiFacts(L, A), keys: aiKeys(L, A), fkeys: det.focusKeys || [], hist: chatHist.slice(-3) }), signal: ctl.signal });
     clearTimeout(to);
     const j = await r.json();
+    if (j && !j.ok) {
+      if (j.err === 'limit' && !askAI.warned) { askAI.warned = 1; setTimeout(() => toast(L2('Hôm nay lượt AI của bạn đã hết, gương sẽ luận bằng bản tích hợp.', 'Your AI readings for today are used up, so the mirror will use its built-in readings.'), 4500), 300); }
+      if (['off', 'blocked', 'code'].indexOf(j.err) >= 0) loadCtrl();
+    }
     return j && j.ok && Array.isArray(j.paras) && j.paras.length ? j.paras : null;
   } catch (e) { return null; }
 }
@@ -1457,7 +1470,7 @@ const TTS = 'speechSynthesis' in window && !!window.speechSynthesis;
     $('#inapp').classList.add('show');
   }
 }
-const VER = 'v21-beta';
+const VER = 'v22-beta';
 let viVoices = [], speakToken = 0, lastSpeech = '', tipShown = false;
 function loadVoices() { if (TTS) viVoices = speechSynthesis.getVoices().filter(v => LANG === 'en' ? /^en/i.test(v.lang) : (/^vi/i.test(v.lang) || /vi[eệ]t/i.test(v.name))); }
 if (TTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; } }
@@ -1642,7 +1655,61 @@ async function loadModel() {
   await faceMesh.initialize();
 }
 
+/* ---- Điều khiển từ xa (cấu hình trong Google Sheet của chủ ứng dụng; máy chủ vẫn là nơi thực thi giới hạn AI) ---- */
+let CTRL = null, gateKind = '';
+try { const c = JSON.parse(localStorage.getItem('gt_ctrl') || 'null'); if (c && Date.now() - c.at < 12 * 3600e3) CTRL = c.v; } catch (e) { }
+const verNum = v => Number((String(v).match(/\d+/) || [0])[0]);
+const gateEl = document.getElementById('gate'), gCode = document.getElementById('gCode'), gBtn = document.getElementById('gBtn'), gErr = document.getElementById('gErr');
+function showGate(kind) {
+  gateKind = kind; if (!kind) { gateEl.classList.remove('on'); return; }
+  const msg = CTRL ? (LANG === 'en' ? CTRL.msgEn : CTRL.msgVi) : '';
+  const T = {
+    off: [L2('Gương đang nghỉ', 'The mirror is resting'), msg || L2('Mời bạn quay lại sau nhé.', 'Please come back later.')],
+    blocked: [L2('Thiết bị tạm bị khóa', 'Device paused'), L2('Thiết bị này tạm thời không dùng được ứng dụng. Nếu bạn nghĩ đây là nhầm lẫn, hãy liên hệ chủ ứng dụng.', 'This device cannot use the app right now. If you think this is a mistake, please contact the app owner.')],
+    old: [L2('Có bản mới', 'New version'), L2('Bạn đang dùng bản cũ. Bấm để tải bản mới nhất.', 'You are using an old version. Tap to load the latest one.')],
+    code: [L2('Nhập mã mời', 'Enter invite code'), L2('Ứng dụng đang mở cho người có mã mời. Nhập mã bạn được cấp để bắt đầu.', 'The app is open to people with an invite code. Enter yours to begin.')]
+  }[kind];
+  document.getElementById('gTitle').textContent = T[0]; document.getElementById('gMsg').textContent = T[1]; gErr.textContent = '';
+  gCode.style.display = kind === 'code' ? '' : 'none'; gBtn.style.display = (kind === 'code' || kind === 'old') ? '' : 'none';
+  gBtn.textContent = kind === 'code' ? L2('Kích hoạt', 'Activate') : L2('Tải bản mới', 'Reload');
+  gateEl.classList.add('on');
+}
+function applyCtrl() {
+  const c = CTRL; document.documentElement.classList.toggle('noinstall', !!c && c.install === false);
+  const hide = (el, on) => { if (el) el.style.display = on ? 'none' : ''; };
+  hide(document.getElementById('duoBtn'), !!c && c.duo === false);
+  document.querySelectorAll('.chip[data-q]').forEach(b => { if (/Vận năm mới|New Year/i.test(b.dataset.q + (b.dataset.enQ || ''))) hide(b, !!c && c.tet === false); });
+  if (!c) return showGate('');
+  if (c.blocked) return showGate('blocked');
+  if (c.on === false) return showGate('off');
+  if (c.minVer && verNum(VER) < c.minVer) return showGate('old');
+  if (c.needCode && !c.activated) return showGate('code');
+  showGate('');
+}
+gBtn.addEventListener('click', async () => {
+  if (gateKind === 'old') { try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); } catch (e) { } return location.reload(); }
+  const code = gCode.value.trim(); if (!code) return;
+  gBtn.disabled = true; gErr.textContent = '';
+  try {
+    const r = await fetch(AI_URL, { method: 'POST', body: JSON.stringify({ type: 'redeem', cid: CID, code }) }), j = await r.json();
+    if (j && j.ok) { CTRL.activated = true; try { localStorage.setItem('gt_ctrl', JSON.stringify({ at: Date.now(), v: CTRL })); } catch (e) { } applyCtrl(); }
+    else gErr.textContent = { badcode: L2('Mã không đúng', 'Invalid code'), expired: L2('Mã đã hết hạn', 'Code expired'), full: L2('Mã đã dùng hết lượt', 'Code has no activations left') }[j && j.err] || L2('Chưa kích hoạt được, thử lại sau', 'Could not activate, try again later');
+  } catch (e) { gErr.textContent = L2('Không kết nối được, thử lại', 'No connection, try again'); }
+  gBtn.disabled = false;
+});
+async function loadCtrl() {
+  if (!AI_URL) return;
+  try {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 4000);
+    const r = await fetch(AI_URL + '?cfg=1&cid=' + encodeURIComponent(CID) + '&t=' + Date.now(), { signal: ctl.signal }); clearTimeout(to);
+    const j = await r.json(); if (j && j.ok) { CTRL = j; try { localStorage.setItem('gt_ctrl', JSON.stringify({ at: Date.now(), v: j })); } catch (e) { } }
+  } catch (e) { }
+  applyCtrl();
+}
+const ctrlReady = loadCtrl();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadCtrl(); });
 async function start() {
+  await ctrlReady; if (gateKind) return;
   showScreen('main');
   retryBtn.classList.remove('show');
   state = 'boot';
@@ -2341,5 +2408,10 @@ track('open');
   window.addEventListener('appinstalled', () => { btn.style.display = 'none'; try { track && track('pwa_installed'); } catch(e){} });
 })();
 </script>
+<div id="gate" role="dialog" aria-modal="true"><div class="gbox">
+  <h2 id="gTitle"></h2><p id="gMsg"></p>
+  <input id="gCode" autocomplete="off" autocapitalize="characters" spellcheck="false" style="display:none" maxlength="40">
+  <div class="gerr" id="gErr"></div><button id="gBtn" style="display:none"></button>
+</div></div>
 </body>
 </html>
