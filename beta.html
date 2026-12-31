@@ -9,14 +9,14 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Gương Thần (bản thử nghiệm)</title>
+<title>MIRRORA – Gương Thần (bản thử nghiệm)</title>
 <meta property="og:type" content="website">
-<meta property="og:title" content="Gương Thần – Gương biết xem tướng">
+<meta property="og:title" content="MIRRORA – Gương Thần: gặp chính mình qua chiếc gương huyền bí">
 <meta property="og:description" content="Soi gương, hỏi điều ngươi muốn biết, nhận lời luận nhân tướng theo hướng tích cực. Miễn phí, chỉ để giải trí.">
 <meta property="og:image" content="https://conbac.github.io/GuongThan/cover.png">
 <meta property="og:url" content="https://conbac.github.io/GuongThan/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Gương Thần: ứng dụng giải trí xem tướng theo hướng tích cực, miễn phí.">
+<meta name="description" content="MIRRORA – Gương Thần: ứng dụng giải trí xem tướng theo hướng tích cực, miễn phí.">
 
 <style>
 #gate{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 30%,#2a1768,#070a1f 70%);text-align:center;color:#f6efe0}
@@ -28,6 +28,21 @@
 #gate button{min-height:48px;padding:0 28px;border-radius:999px;border:0;background:linear-gradient(180deg,#f7dc8e,#d9a93f);color:#241405;font-weight:700;font-size:16px}
 #gate .gerr{color:#ffb8b0;min-height:20px;font-size:14px}
 .noinstall #pwaBtn{display:none!important}
+#hist{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;background:rgba(7,10,31,.97);padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 14px)}
+#hist.on{display:flex}
+#hist .hh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 auto 10px;width:100%;max-width:520px}
+#hist h2{margin:0;color:#f0cf7a;font-family:Georgia,serif;font-size:22px}
+#hist .hl{flex:1;overflow:auto;width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+#hist .hi{border:1px solid rgba(240,207,122,.3);border-radius:16px;padding:12px 14px;background:rgba(42,23,104,.45);text-align:left}
+#hist .hi small{color:#a99dc9;font-size:12.5px}
+#hist .hi b{display:block;color:#f0cf7a;margin:2px 0 6px;font-size:15px}
+#hist .hi p{margin:0;color:#e6dff7;font-size:15px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#hist .hi.open p{-webkit-line-clamp:unset;display:block}
+#hist .he{color:#a99dc9;text-align:center;margin-top:40px;line-height:1.6}
+#hist .hf{display:flex;gap:8px;max-width:520px;width:100%;margin:10px auto 0}
+.tips{display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:center;max-width:340px;margin:0;font-size:13.5px;color:#cfc5ea}
+.tips span{padding:5px 10px;border-radius:999px;border:1px solid rgba(240,207,122,.28);background:rgba(42,23,104,.35)}
+.copy{max-width:330px;font-size:12.5px;color:#7f7499;margin:2px 0 0}
 #toast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:50;padding:12px 14px;border-radius:14px;background:rgba(20,14,50,.95);border:1px solid rgba(240,207,122,.5);color:#f6efe0;font-size:14px;line-height:1.45;opacity:0;pointer-events:none;transition:opacity .3s}
 #toast.show{opacity:1}
 #inapp{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 8px);z-index:60;display:none;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(40,22,10,.96);border:1px solid rgba(240,207,122,.6);color:#f6efe0;font-size:13.5px;line-height:1.4}
@@ -54,6 +69,10 @@ button{font-family:inherit;cursor:pointer}
 #splash .sp-shade{position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 45%,rgba(0,0,0,0) 40%,rgba(3,2,12,.78) 100%),linear-gradient(180deg,rgba(3,2,12,.15) 55%,rgba(3,2,12,.92))}
 #splash .sp-text{position:relative;text-align:center;padding:0 20px calc(env(safe-area-inset-bottom) + 56px);opacity:0;animation:sptext 1.6s 1.1s forwards}
 #splash .sp-text h1{font-size:46px}
+#splash .sp-text h1{letter-spacing:.14em}
+#splash .sp-sub{margin-top:2px;color:#f0cf7a;font:italic 20px Georgia,serif;letter-spacing:.04em}
+#intro .brandH{letter-spacing:.12em;margin-bottom:0}
+#intro .brandSub{margin-top:-6px;color:#f0cf7a;font:italic 20px Georgia,serif;letter-spacing:.06em}
 #splash .sp-text p{margin:6px 0 0;color:#d9cfb6;font-size:17px;letter-spacing:1px}
 #splash .sp-skip{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 12px);z-index:2;color:#b9acd6;font-size:13px;background:none;border:0;opacity:.7}
 @keyframes sptext{to{opacity:1}}
@@ -156,15 +175,17 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:satura
 <section id="splash" class="screen active">
   <div class="sp-img"></div><div class="sp-shade"></div>
   <button class="sp-skip" id="spSkip" data-en="Skip ›">Bỏ qua ›</button>
-  <div class="sp-text"><h1>Gương Thần</h1><p data-en="What do you wish to know?">Ngươi muốn biết điều gì?</p></div>
+  <div class="sp-text"><h1>MIRRORA</h1><div class="sp-sub" data-en="Magic Mirror">Gương Thần</div><p data-en="What do you wish to know?">Ngươi muốn biết điều gì?</p></div>
 </section>
 
 <section id="intro" class="screen">
   <div class="logo">🪞</div>
-  <h1 data-en="Magic Mirror">Gương Thần</h1>
+  <h1 class="brandH">MIRRORA</h1>
+  <div class="brandSub" data-en="Magic Mirror">Gương Thần</div>
   <p class="sub" data-en="Look into the mirror and ask what you wish to know — the mirror will read your face with a positive eye.">Soi mặt vào gương, hỏi điều ngươi muốn biết — gương sẽ luận bàn nhân tướng của ngươi theo hướng tích cực.</p>
   <label class="agree"><input type="checkbox" id="agree"><span data-en-html="I am 18 or older and I agree to the <a href=&quot;terms-en.html&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Terms</a> and <a href=&quot;privacy-en.html&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Privacy Policy</a>.">Tôi từ 18 tuổi trở lên và đồng ý với <a href="terms.html" target="_blank" rel="noopener">Điều khoản</a> và <a href="privacy.html" target="_blank" rel="noopener">Chính sách riêng tư</a>.</span></label>
   <button class="big" id="start" disabled data-en="✨ Look in the mirror">✨ Soi gương</button>
+  <div class="tips"><span data-en="💡 Sit in good light">💡 Ngồi nơi đủ sáng</span><span data-en="👀 Look straight ahead">👀 Nhìn thẳng gương</span><span data-en="🕶️ Remove glasses, move hair aside">🕶️ Bỏ kính, vén tóc</span></div>
   <p class="fine" data-en-html="Your face is processed only on your device; no photo is uploaded anywhere.<br>
   This is for entertainment only, not a scientific prediction.<br>
   If you use the mic, your browser may send your voice to its vendor's speech-recognition server.<br>
@@ -172,16 +193,18 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:satura
   Nội dung chỉ mang tính giải trí, không phải dự đoán khoa học.<br>
   Nếu dùng mic, trình duyệt có thể gửi giọng nói tới máy chủ nhận dạng của hãng trình duyệt.<br>
   Câu hỏi và mô tả nét mặt bằng chữ (không có ảnh) được gửi tới dịch vụ AI để Gương soạn lời luận. Nếu ngươi bấm 👍 hoặc 👎, câu hỏi và lời gương sẽ được lưu để cải thiện ứng dụng. Ứng dụng ghi số liệu sử dụng ẩn danh (không có nội dung câu hỏi hay ảnh).</p>
-  <div class="legal"><a href="privacy.html" data-en-href="privacy-en.html" data-en="Privacy Policy" target="_blank" rel="noopener">Chính sách riêng tư</a><a href="terms.html" data-en-href="terms-en.html" data-en="Terms" target="_blank" rel="noopener">Điều khoản</a><button id="eraseBtn" data-en="Delete my data">Xóa dữ liệu của tôi</button><button id="langBtn" data-en="🌐 Tiếng Việt">🌐 English</button></div>
+  <div class="legal"><a href="privacy.html" data-en-href="privacy-en.html" data-en="Privacy Policy" target="_blank" rel="noopener">Chính sách riêng tư</a><a href="terms.html" data-en-href="terms-en.html" data-en="Terms" target="_blank" rel="noopener">Điều khoản</a><button id="eraseBtn" data-en="Delete my data">Xóa dữ liệu của tôi</button><button id="langBtn" data-en="🌐 Tiếng Việt">🌐 English</button><button id="histBtn2" data-en="📜 My readings">📜 Lời luận đã lưu</button><button id="inviteBtn2" data-en="💌 Invite friends">💌 Mời bạn bè</button></div>
+  <p class="copy" data-en="© 2026 GuongThan.HH. All rights reserved.">© 2026 GuongThan.HH. Bảo lưu mọi quyền.</p>
 </section>
 
 <!-- ============ MÀN GƯƠNG ============ -->
 <section id="main" class="screen">
   <div class="top">
-    <b data-en="🪞 Magic Mirror">🪞 Gương Thần</b>
+    <b data-en="🪞 MIRRORA">🪞 MIRRORA</b>
     <div style="display:flex;gap:6px">
       <button class="icon" id="spotToggle" title="Bật/tắt luồng sáng soi" data-en-title="Toggle the spotlight">🔦</button>
       <button class="icon" id="geometryToggle" title="Hiện lưới đo khuôn mặt" data-en-title="Show face grid">📐</button>
+      <button class="icon" id="histBtn" title="Lời luận đã lưu" data-en-title="My readings">📜</button>
       <button class="icon" id="langBtn2" title="Ngôn ngữ / Language" data-en-title="Language / Ngôn ngữ">🌐</button>
       <button class="icon" id="sound" title="Bật/tắt giọng gương" data-en-title="Mirror voice on/off">🔊</button>
     </div>
@@ -234,11 +257,12 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:satura
       <button class="ghost" id="closeBtn" data-en="Close">Đóng</button>
     </div>
     <button class="ghost" id="faceBtn" style="max-width:420px;width:100%">🙈 Ẩn mặt trên thẻ</button>
+    <button class="ghost" id="inviteBtn" style="max-width:420px;width:100%" data-en="💌 Send an invite link to a friend">💌 Gửi link mời bạn bè</button>
     <div id="shareNote" style="color:var(--muted);font-size:13px;min-height:18px;text-align:center"></div>
   </div>
 </div>
 
-<noscript>Magic Mirror needs JavaScript. / Gương Thần cần bật JavaScript.</noscript>
+<noscript>MIRRORA needs JavaScript. / MIRRORA – Gương Thần cần bật JavaScript.</noscript>
 
 <script type="module">
 
@@ -1288,9 +1312,10 @@ function tr(s) {
   if ((r = s.match(/^Gương gặp trục trặc khi nhận diện \[(.*)\]\. Hãy tải lại trang\.$/s))) return 'The mirror ran into a problem [' + r[1] + ']. Please reload the page.';
   return s;
 }
+const IS_BETA = /thử nghiệm|\(beta\)/i.test(document.title);
 function applyLang() {
   document.documentElement.lang = LANG;
-  document.title = LANG === 'en' ? 'Magic Mirror' + (/thử nghiệm/.test(document.title) ? ' (beta)' : '') : (document.title.replace(/^Magic Mirror/, 'Gương Thần').replace('(beta)', '(bản thử nghiệm)'));
+  document.title = (LANG === 'en' ? 'MIRRORA – Magic Mirror' : 'MIRRORA – Gương Thần') + (IS_BETA ? (LANG === 'en' ? ' (beta)' : ' (bản thử nghiệm)') : '');
   const sv = (el, k, v) => { if (el.dataset[k] === undefined) el.dataset[k] = v; };
   document.querySelectorAll('[data-en]').forEach(el => { sv(el, 'vi', el.textContent); el.textContent = LANG === 'en' ? el.dataset.en : el.dataset.vi; });
   document.querySelectorAll('[data-en-html]').forEach(el => { sv(el, 'viHtml', el.innerHTML); el.innerHTML = LANG === 'en' ? el.dataset.enHtml : el.dataset.viHtml; });
@@ -1708,6 +1733,41 @@ async function loadCtrl() {
 }
 const ctrlReady = loadCtrl();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadCtrl(); });
+/* ---- Lịch sử lời luận (chỉ lưu trên máy) + link mời bạn bè ---- */
+const HIST_MAX = 30;
+function histLoad() { try { const a = JSON.parse(localStorage.getItem('gt_hist') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function histSave(q, rd) {
+  try {
+    if (!consent || !rd || rd.lowQuality || !rd.speech) return;
+    const a = histLoad(); a.unshift({ t: Date.now(), q: String(q || '').slice(0, 120), topic: rd.topic || '', lang: LANG, ai: !!rd.ai, text: String(rd.speech).replace(/[•🪞✨⭐]/g, '').slice(0, 900) });
+    localStorage.setItem('gt_hist', JSON.stringify(a.slice(0, HIST_MAX)));
+  } catch (e) { }
+}
+const histEl = document.getElementById('hist'), histList = document.getElementById('histList');
+function histRender() {
+  const a = histLoad(); histList.innerHTML = '';
+  if (!a.length) { const d = document.createElement('div'); d.className = 'he'; d.textContent = L2('Chưa có lời luận nào được lưu. Hỏi gương một câu, lời luận sẽ tự lưu ở đây.', 'No readings saved yet. Ask the mirror a question and the reading will be kept here.'); histList.appendChild(d); return; }
+  a.forEach(it => {
+    const d = document.createElement('div'); d.className = 'hi';
+    const dt = new Date(it.t).toLocaleString(LANG === 'en' ? 'en-US' : 'vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const sm = document.createElement('small'); sm.textContent = dt; const b = document.createElement('b'); b.textContent = it.q || L2('Gương hãy luận về ta', 'Mirror, read me'); const p = document.createElement('p'); p.textContent = it.text;
+    d.append(sm, b, p); d.onclick = () => d.classList.toggle('open'); histList.appendChild(d);
+  });
+}
+function histOpen() { histRender(); histEl.classList.add('on'); track('hist_open'); }
+document.getElementById('histBtn').onclick = histOpen; document.getElementById('histBtn2').onclick = histOpen;
+document.getElementById('histClose').onclick = () => histEl.classList.remove('on');
+document.getElementById('histClear').onclick = () => { if (confirm(L2('Xóa toàn bộ lời luận đã lưu trên máy này?', 'Delete all readings saved on this device?'))) { try { localStorage.removeItem('gt_hist'); } catch (e) { } histRender(); } };
+async function inviteSend() {
+  const url = location.origin + location.pathname + '?ref=' + encodeURIComponent(String(CID).slice(0, 6));
+  const text = L2('Mình vừa soi MIRRORA – Gương Thần, gương luận nhân tướng vui lắm. Bạn thử xem: ', 'I just tried MIRRORA, the magic mirror that reads your face. It is fun. Try it: ');
+  track('invite_send');
+  try { if (navigator.share) { await navigator.share({ title: L2('MIRRORA – Gương Thần', 'MIRRORA'), text, url }); return; } } catch (e) { return; }
+  try { await navigator.clipboard.writeText(text + url); toast(L2('Đã chép link mời, dán gửi cho bạn bè nhé.', 'Invite link copied. Paste it to your friends.'), 3500); } catch (e) { prompt(L2('Chép link này gửi bạn bè:', 'Copy this link for your friends:'), url); }
+}
+document.getElementById('inviteBtn').onclick = inviteSend; document.getElementById('inviteBtn2').onclick = inviteSend;
+try { const rf = new URLSearchParams(location.search).get('ref'); if (rf && /^[A-Za-z0-9]{3,8}$/.test(rf) && !localStorage.getItem('gt_ref')) localStorage.setItem('gt_ref', rf); } catch (e) { }
+function refReport() { try { const rf = localStorage.getItem('gt_ref'); if (rf && !localStorage.getItem('gt_refsent')) { localStorage.setItem('gt_refsent', '1'); track('ref_open', { topic: rf }); } } catch (e) { } }
 async function start() {
   await ctrlReady; if (gateKind) return;
   showScreen('main');
@@ -1901,7 +1961,7 @@ async function ask(raw) {
     reading = Object.assign({}, reading, { paras: body.concat(noteP ? [noteP] : []), speech: sp, cardText: sp.length > 330 ? body[body.length - 1].text : sp, ai: true });
     chatHist.push({ q: q || '', a: sp.slice(0, 200) }); if (chatHist.length > 6) chatHist.shift();
   }
-  lastReading = reading;
+  lastReading = reading; histSave(q, reading);
   state = 'answered';
   activeParas = reading.paras; readProg = { i: 0, c: 0 }; readDone = false;
   if (!paused) speak((reading.speech || '').replace(/[•🪞✨⭐]/g, ''));   // đang mất mặt thì chờ, nhận lại mặt mới đọc
@@ -1942,7 +2002,7 @@ function wrapText(x, text, maxW) {
   if (cur) lines.push(cur);
   return lines;
 }
-const SITE_URL = location.origin + location.pathname.replace(/index\.html$/, '');   // link chia sẻ trỏ đúng trang đang dùng (bản thử nghiệm hay bản chính)
+const SITE_URL = location.origin + location.pathname.replace(/(index|app)\.html$/, '');   // link chia sẻ trỏ đúng trang đang dùng (bản thử nghiệm hay bản chính)
 function shareQuote(r) {
   let t = r.cardText || '';
   if (r.ai && r.paras && r.paras.length) {                       // lời AI: lấy đoạn trọng tâm, thêm đoạn kế nếu còn ngắn
@@ -1976,7 +2036,9 @@ function drawCard(reading, snap, opts) {
   }
   x.textAlign = 'center';
   x.fillStyle = '#f0cf7a'; x.font = '700 64px ' + SERIF;
-  x.fillText(L2('GƯƠNG THẦN', 'MAGIC MIRROR'), W / 2, 105);
+  try { x.letterSpacing = '10px'; } catch (e) { }
+  x.fillText('MIRRORA', W / 2 + 5, 105);
+  try { x.letterSpacing = '0px'; } catch (e) { }
   const q = (opts.q || '').trim();
   if (q) {
     x.fillStyle = '#b9acd6'; x.font = 'italic 34px ' + SERIF;
@@ -2060,10 +2122,10 @@ $('#dlBtn').onclick = () => {
 $('#shareBtn').onclick = async () => {
   if (!cardBlob) return;
   const file = new File([cardBlob], 'guong-than.png', { type: 'image/png' });
-  const text = L2('Gương Thần luận tướng cho mình nè. Ngươi thử soi xem: ', 'The Magic Mirror read my face. Try it yourself: ') + SITE_URL;
+  const text = L2('MIRRORA – Gương Thần luận tướng cho mình nè. Ngươi thử soi xem: ', 'MIRRORA read my face. Try it yourself: ') + SITE_URL;
   try {
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: L2('Gương Thần', 'Magic Mirror'), text }); track('share_send');
+      await navigator.share({ files: [file], title: L2('MIRRORA – Gương Thần', 'MIRRORA'), text }); track('share_send');
     } else {
       $('#dlBtn').click();
       try { await navigator.clipboard.writeText(SITE_URL); $('#shareNote').textContent = tr('Máy chưa hỗ trợ chia sẻ trực tiếp: đã lưu ảnh và chép sẵn đường dẫn.'); } catch (e) { $('#shareNote').textContent = tr('Máy chưa hỗ trợ chia sẻ trực tiếp: đã lưu ảnh.'); }
@@ -2272,7 +2334,7 @@ requestAnimationFrame(drawSparkles);
   ag.checked = consent; st.disabled = !consent;
   ag.onchange = () => {
     st.disabled = !ag.checked;
-    if (ag.checked) { const first = !consent; consent = true; lsSet('gt_consent', CONSENT_V); if (first) track('consent'); }
+    if (ag.checked) { const first = !consent; consent = true; lsSet('gt_consent', CONSENT_V); if (first) { track('consent'); refReport(); } }
     else { consent = false; try { localStorage.removeItem('gt_consent'); } catch (e) { } }
   };
   $('#eraseBtn').onclick = async () => {
@@ -2413,5 +2475,11 @@ track('open');
   <input id="gCode" autocomplete="off" autocapitalize="characters" spellcheck="false" style="display:none" maxlength="40">
   <div class="gerr" id="gErr"></div><button id="gBtn" style="display:none"></button>
 </div></div>
+<div id="hist" role="dialog" aria-modal="true">
+  <div class="hh"><h2 data-en="📜 My readings">📜 Lời luận đã lưu</h2><button class="ghost" id="histClose" data-en="Close">Đóng</button></div>
+  <div class="hl" id="histList"></div>
+  <div class="hf"><button class="ghost" id="histClear" style="flex:1" data-en="🗑️ Delete all">🗑️ Xóa tất cả</button></div>
+  <p class="copy" style="text-align:center;margin:8px auto 0" data-en="Saved only on this device. Nothing is sent anywhere.">Chỉ lưu trên máy này, không gửi đi đâu.</p>
+</div>
 </body>
 </html>
