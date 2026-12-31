@@ -2,7 +2,7 @@
   "name": "MIRRORA – Gương Thần",
   "short_name": "MIRRORA",
   "description": "Soi gương, hỏi điều muốn biết, nhận lời luận nhân tướng theo hướng tích cực. Chỉ để giải trí.",
-  "start_url": "./beta.html?pwa=1",
+  "start_url": "./app.html?pwa=1",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
