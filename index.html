@@ -135,7 +135,7 @@ details p{padding:0 0 20px;color:#cfc5ea;max-width:42em}
 footer{padding:50px 0 70px;border-top:1px solid rgba(240,207,122,.2);color:var(--mute);font-size:14.5px}
 footer .wrap{display:grid;gap:14px}
 .share{background:none;border:0;color:var(--gold);font:600 15px var(--sans);padding:0;cursor:pointer;text-decoration:underline;text-align:left}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){*:not(#ticker):not(#ticker span){animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
 /* ---- v2: tên gương, khung gương, cài ứng dụng ---- */
 .brand{font-size:26px;letter-spacing:.01em}
@@ -196,9 +196,8 @@ footer .wrap{display:grid;gap:14px}
 .story .note{font-size:14px;color:#a99dc9;margin-top:10px}
 @media(min-width:900px){.story .wrap{grid-template-columns:1.05fr 1fr;gap:56px}}
 #ticker{display:none;overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,#2a1768,#3b1f86,#2a1768);border-bottom:1px solid #f0cf7a55;color:#f0cf7a;font:600 14px/1 system-ui,sans-serif;padding:10px 0;position:relative;z-index:30}
-#ticker span{display:inline-block;padding-left:100%;animation:tk 22s linear infinite}
+#ticker span{display:inline-block;padding-left:100%;animation:tk 22s linear infinite;will-change:transform}
 @keyframes tk{to{transform:translateX(-100%)}}
-@media(prefers-reduced-motion:reduce){#ticker span{animation:none;padding-left:16px}#ticker{white-space:normal}}
 </style>
 </head>
 <body>
