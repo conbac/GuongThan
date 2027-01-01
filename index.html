@@ -195,10 +195,15 @@ footer .wrap{display:grid;gap:14px}
 .story .sig{font:italic 500 clamp(20px,3vw,26px) var(--serif);color:var(--gold);margin-top:22px}
 .story .note{font-size:14px;color:#a99dc9;margin-top:10px}
 @media(min-width:900px){.story .wrap{grid-template-columns:1.05fr 1fr;gap:56px}}
+#ticker{display:none;overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,#2a1768,#3b1f86,#2a1768);border-bottom:1px solid #f0cf7a55;color:#f0cf7a;font:600 14px/1 system-ui,sans-serif;padding:10px 0;position:relative;z-index:30}
+#ticker span{display:inline-block;padding-left:100%;animation:tk 22s linear infinite}
+@keyframes tk{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){#ticker span{animation:none;padding-left:16px}#ticker{white-space:normal}}
 </style>
 </head>
 <body>
 
+<div id="ticker" aria-live="polite"><span></span></div>
 <header>
   <div class="wrap bar">
     <a class="brand" href="#top"><i aria-hidden="true"></i><span>MIRRORA</span></a>
@@ -404,7 +409,7 @@ footer .wrap{display:grid;gap:14px}
   try { var s = localStorage.getItem('gt_lang'); if (s === 'vi' || s === 'en') LANG = s; else LANG = /^vi/i.test((navigator.languages && navigator.languages[0]) || navigator.language || 'vi') ? 'vi' : 'en'; } catch (e) { }
   var TITLES = { vi: 'MIRRORA – Gương Thần: gặp chính mình qua chiếc gương huyền bí', en: 'MIRRORA – Magic Mirror: meet yourself through the mysterious mirror' };
   function setLang(l) {
-    LANG = l; root.setAttribute('data-lang', l); root.lang = l; document.title = TITLES[l];
+    LANG = l; root.setAttribute('data-lang', l); root.lang = l; document.title = TITLES[l]; if (window.showTick) window.showTick();
     try { localStorage.setItem('gt_lang', l); } catch (e) { }
     renderChips(); play(cur);
   }
@@ -418,6 +423,8 @@ footer .wrap{display:grid;gap:14px}
   /* bảng điều khiển từ xa: chủ ứng dụng có thể ẩn nút cài đặt */
   var AI_URL = 'https://script.google.com/macros/s/AKfycbwW69YwkL4JYi0M8yNfbGOL49Y4dtOqU0uuxDFraRJkciog2kLuMvG-cLML0aqE1Vc/exec';
   try { fetch(AI_URL + '?cfg=1&t=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) {
+    if (j && j.ok) { var tk = document.getElementById('ticker'), vi = (j.tickVi || '').trim(), en = (j.tickEn || '').trim() || vi; window.__tick = [vi, en];
+      window.showTick = function () { var t = (LANG === 'en' ? window.__tick[1] : window.__tick[0]); if (t) { tk.firstChild.textContent = t; tk.style.display = 'block'; } else tk.style.display = 'none'; }; window.showTick(); }
     if (j && j.ok && j.install === false) { document.querySelectorAll('[data-install]').forEach(function (b) { b.style.display = 'none'; }); var sec = document.getElementById('cai-dat'); if (sec) sec.style.display = 'none'; var hb0 = document.querySelector('.hbtn'); if (hb0) hb0.classList.remove('show'); }
   }).catch(function () { }); } catch (e) { }
   var ibtns = document.querySelectorAll('[data-install]'), ibox = document.getElementById('installBox'), hb = document.querySelector('.hbtn');
